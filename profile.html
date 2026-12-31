@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Profile</title>
+<style>
+*{box-sizing:border-box;}
+body{background:black;color:white;font-family:Arial;margin:0;max-width:430px;margin:auto;padding:15px;text-align:center;}
+.card{background:#222;padding:20px;border-radius:12px;}
+.card img{width:160px;height:160px;border-radius:50%;object-fit:cover;}
+button{background:#00ff00;color:black;padding:14px;border:0;border-radius:8px;font-weight:bold;width:100%;margin:6px 0;font-size:16px;}
+</style>
+</head>
+<body>
+<div class="card">
+<img src="https://i.pravatar.cc/300?img=12">
+<h2 id="myname">My Name</h2>
+<p id="location"></p>
+<p id="age"></p>
+<p id="gender"></p>
+<p id="email"></p>
+<p id="contact"></p>
+<button onclick="location.href=discover.html">Discover</button>
+<button onclick="location.href=friends.html">Friends</button>
+<button onclick="location.href=matches.html">Matches</button>
+<button onclick="location.href=settings.html">Settings</button>
+<button onclick="location.href=dashboard.html">Dashbord</button>
+</div>
+<script>
+document.getElementById('myname').innerText = localStorage.getItem('Name') || localStorage.getItem('name') || localStorage.getItem('username') || 'No name saved';
+document.getElementById('location').innerText = '📍 ' + (localStorage.getItem('Location') || localStorage.getItem('location') || localStorage.getItem('Loction') || '');
+document.getElementById('age').innerText = 'Age: ' + (localStorage.getItem('Age') || localStorage.getItem('age') || '');
+document.getElementById('gender').innerText = 'Gender: ' + (localStorage.getItem('Gender') || localStorage.getItem('gender') || '');
+document.getElementById('email').innerText = 'Email: ' + (localStorage.getItem('Email') || localStorage.getItem('email') || '');
+document.getElementById('contact').innerText = 'Contact: ' + (localStorage.getItem('contact') || localStorage.getItem('Contact') || '');
+</script>
+</body>
+</html>

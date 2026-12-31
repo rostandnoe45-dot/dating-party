@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<title>Register</title>
+
+	<style>
+	.box{color:white;background:#222;}a{color:cryan;}
+		body{background:black;font-family:Arial;}.box{background:black;padding:30px;border-radius:15px;width:300px;margin:100px auto;text-align:center;}
+		input{width:100%padding:12px;box-box;}
+		button{width:100%;padding:12px;background:#00ff00;color:green;border:none;}
+		 box{background:#222;}input{width:100%;}button{color:black;font-weigth:bold;}a{color:cyan;}
+	</style>>
+</head>
+<body>
+	<div class="box"> 
+<h2>Create Account</h2>
+<p> Join DP Dating party</p>
+<input type="text" placeholder="Your Name"id="Name">
+<br><br>
+<input type="email" placeholder="Email"id="email">
+<input type="contact" placeholder="contact"id="contact">
+<br><br>
+<input type="password" placeholder="Password"id="password">
+<input type="text" placeholder="Gender(Male/Female)"id="gender">
+<input type="number" placeholder="Age"id="age">
+<input type="text" placeholder="Loction"id="location">
+<button onclick="register()">Register</button>
+<p>Already have an account? <a href="login">Login</a></p>
+</div>
+<script>
+function register(){
+localStorage.setItem('Name',document.getElementById('Name').value);
+localStorage.setItem('email',document.getElementById('email').value);
+localStorage.setItem('contact',document.getElementById('contact').value);
+localStorage.setItem('gender',document.getElementById('gender').value);
+localStorage.setItem('age',document.getElementById('age').value);
+localStorage.setItem('location',document.getElementById('location').value);
+location.href='profile.html';
+}
+</script>S
+</body>
+</html>

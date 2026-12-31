@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dashboard</title>
+<style>
+body{background:black;color:white;font-family:Arial;text-align:center;margin:0;padding-bottom:80px;}
+h2{color:#ff0066;}
+.card{background:#222;width:90%;max-width:380px;margin:15px auto;padding:20px;border-radius:15px;}
+.big{font-size:60px;}
+button{display:block;width:90%;max-width:380px;padding:16px;margin:10px auto;border:0;border-radius:12px;font-size:18px;font-weight:bold;background:#222;color:white;}
+.pink{background:#ff0066;}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#111;padding:12px;display:flex;justify-content:space-around;}
+.nav a{color:white;text-decoration:none;font-size:14px;text-align:center;}
+</style>
+</head>
+<body>
+<h2>🎉 DATING PARTY</h2>
+<div class="card">
+<div class="big">👤</div>
+<h3 id="user">Welcome!</h3>
+<p>📍 Douala</p>
+</div>
+<button class="pink" onclick="location.href='discover.html'">🔍 Discover Girls</button>
+<button onclick="location.href='matches.html'">❤️ My Matches</button>
+<button onclick="location.href='friends.html'">👥 Friends</button>
+<button onclick="location.href='settings.html'">⚙️ Settings</button>
+<div class="nav">
+<a href="dashboard.html">🏠<br>Home</a>
+<a href="discover.html">🔍<br>Discover</a>
+<a href="matches.html">❤️<br>Matches</a>
+<a href="friends.html">👥<br>Friends</a>
+<a href="profile.html">👤<br>Profile</a>
+</div>
+<script>
+let name=localStorage.getItem('name')||localStorage.getItem('username')||'Friend';
+document.getElementById('user').innerHTML='Welcome, '+name+' 👋';
+</script>
+</body>
+</htm

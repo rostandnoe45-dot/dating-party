@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Matches</title>
+<style>
+body{background:black;color:white;font-family:Arial;text-align:center;margin:0;padding-bottom:80px;}
+h2{color:#ff0066;}
+.card{background:#222;width:90%;max-width:380px;margin:15px auto;padding:15px;border-radius:15px;display:flex;align-items:center;gap:15px;text-align:left;}
+.pic{font-size:50px;}
+button{background:#00ff00;border:0;padding:10px 18px;border-radius:10px;font-weight:bold;margin-left:auto;}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#111;padding:12px;display:flex;justify-content:space-around;}
+.nav a{color:white;text-decoration:none;font-size:14px;text-align:center;}
+</style>
+</head>
+<body>
+<h2>❤️ My Matches</h2>
+<div id="list"></div>
+<div class="nav">
+<a href="dashboard.html">🏠<br>Home</a>
+<a href="discover.html">🔍<br>Discover</a>
+<a href="matches.html">❤️<br>Matches</a>
+<a href="friends.html">👥<br>Friends</a>
+<a href="profile.html">👤<br>Profile</a>
+</div>
+<script>
+let m=JSON.parse(localStorage.getItem('matches')||'[]');
+let list=document.getElementById('list');
+if(m.length==0){
+list.innerHTML='<p>No matches yet<br>Go Discover and Like ❤️</p>';
+}else{
+m.forEach(function(name){
+list.innerHTML+=`<div class="card"><div class="pic">👩</div><b>${name}</b><button onclick="location.href='chat.html?name=${name}'">💬 Chat</button></div>`;
+});
+}
+</script>
+</body>
+</htm>

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chat</title>
+<style>
+body{background:black;color:white;font-family:Arial;margin:0;}
+.top{background:#111;padding:15px;font-size:20px;font-weight:bold;}
+.top a{color:white;text-decoration:none;}
+#box{padding:15px;padding-bottom:90px;}
+.msg{padding:12px;margin:10px 0;border-radius:15px;max-width:75%;}
+.her{background:#333;}
+.me{background:#00aa00;margin-left:auto;}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#111;padding:12px;display:flex;gap:10px;}
+input{flex:1;padding:14px;border-radius:10px;border:0;font-size:16px;}
+button{background:#00ff00;border:0;padding:14px 20px;border-radius:10px;font-weight:bold;}
+</style>
+</head>
+<body>
+<div class="top"><a href="matches.html">⬅</a> <span id="name">Chat</span></div>
+<div id="box"></div>
+<div class="bottom">
+<input id="text" placeholder="Type message...">
+<button onclick="send()">Send</button>
+</div>
+<script>
+let name=new URLSearchParams(location.search).get('name')||'Amina, 22';
+document.getElementById('name').innerHTML='👩 '+name;
+let box=document.getElementById('box');
+box.innerHTML='<div class="msg her">Hi 😊 How are you?</div>';
+function send(){
+let t=document.getElementById('text').value;
+if(t=='')return;
+box.innerHTML+='<div class="msg me">'+t+'</div>';
+document.getElementById('text').value='';
+setTimeout(function(){
+box.innerHTML+='<div class="msg her">Nice 😍 Tell me more</div>';
+window.scrollTo(0,document.body.scrollHeight);
+},1000);
+}
+</script>
+</body>
+</html>
