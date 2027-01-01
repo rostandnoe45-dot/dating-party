@@ -2,37 +2,81 @@
 <html>
 <head>
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#000000">
 <title>Matches</title>
 <style>
-body{background:black;color:white;font-family:Arial;text-align:center;margin:0;padding-bottom:80px;}
-h2{color:#ff0066;}
-.card{background:#222;width:90%;max-width:380px;margin:15px auto;padding:15px;border-radius:15px;display:flex;align-items:center;gap:15px;text-align:left;}
-.pic{font-size:50px;}
-button{background:#00ff00;border:0;padding:10px 18px;border-radius:10px;font-weight:bold;margin-left:auto;}
-.nav{position:fixed;bottom:0;left:0;right:0;background:#111;padding:12px;display:flex;justify-content:space-around;}
-.nav a{color:white;text-decoration:none;font-size:14px;text-align:center;}
+*{box-sizing:border-box}
+body{background:#000;color:#fff;font-family:Arial;margin:0;overflow:hidden}
+.top{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;justify-content:center;gap:24px;padding:18px;font-size:18px;font-weight:bold;text-shadow:1px 1px 5px #000}
+.top span{opacity:.65}
+.top .on{opacity:1;border-bottom:3px solid #fff;padding-bottom:5px}
+.top a{position:absolute;right:18px;color:#fff;text-decoration:none}
+#feed{height:100vh;overflow-y:scroll;scroll-snap-type:y mandatory;padding-bottom:65px}
+.page{position:relative;height:calc(100vh - 65px);scroll-snap-align:start;overflow:hidden;background:#111}
+.page img.bg{width:100%;height:100%;object-fit:cover;object-position:center top}
+.shade{position:absolute;left:0;right:0;bottom:0;height:45%;background:linear-gradient(transparent,rgba(0,0,0,.85))}
+.info{position:absolute;left:14px;right:85px;bottom:22px;text-shadow:1px 1px 5px #000}
+.user{font-size:21px;font-weight:bold}
+.verified{color:#29b6f6}
+.bio{font-size:16px;margin-top:7px;line-height:1.4}
+.tags{font-weight:bold;margin-top:7px}
+.song{margin-top:9px;font-size:15px}
+.side{position:absolute;right:12px;bottom:25px;text-align:center;z-index:3}
+.side .item{margin:18px 0;cursor:pointer;text-shadow:1px 1px 5px #000}
+.side .icon{font-size:40px;display:block}
+.side .count{font-size:14px;font-weight:bold}
+.avatarWrap{position:relative;width:52px;height:52px;margin:auto}
+.avatarWrap img{width:52px;height:52px;border-radius:50%;border:2px solid #fff;object-fit:cover}
+.follow{position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);width:21px;height:21px;border-radius:50%;background:#ff0066;font-size:17px;line-height:21px;font-weight:bold}
+.disc{width:46px;height:46px;border-radius:50%;margin:18px auto 0;object-fit:cover;border:9px solid #222;animation:spin 4s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.bigHeart{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%) scale(0);font-size:110px;z-index:4;pointer-events:none;transition:transform .25s}
+.bigHeart.show{transform:translate(-50%,-50%) scale(1)}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#000;padding:10px;display:flex;justify-content:space-around;z-index:10;border-top:1px solid #222}
+.nav a{color:#fff;text-decoration:none;font-size:13px;text-align:center}
 </style>
 </head>
 <body>
-<h2>❤️ My Matches</h2>
-<div id="list"></div>
+<div class="top"><span>Following</span><span class="on">For You</span><a href="discover.html">🔍</a></div>
+<div id="feed"></div>
 <div class="nav">
-<a href="dashboard.html">🏠<br>Home</a>
-<a href="discover.html">🔍<br>Discover</a>
-<a href="matches.html">❤️<br>Matches</a>
-<a href="friends.html">👥<br>Friends</a>
-<a href="profile.html">👤<br>Profile</a>
-</div>
+<a href="dashboard.html">🏠<br>Home</a><a href="discover.html">🔍<br>Discover</a>
+<a href="matches.html">❤️<br>Matches</a><a href="chat.html">💬<br>Messages</a>
+<a href="profile.html">👤<br>Profile</a></div>
+
 <script>
-let m=JSON.parse(localStorage.getItem('matches')||'[]');
-let list=document.getElementById('list');
-if(m.length==0){
-list.innerHTML='<p>No matches yet<br>Go Discover and Like ❤️</p>';
-}else{
-m.forEach(function(name){
-list.innerHTML+=`<div class="card"><div class="pic">👩</div><b>${name}</b><button onclick="location.href='chat.html?name=${name}'">💬 Chat</button></div>`;
+var all=[
+{name:"Amina",age:22,city:"Douala",bio:"Love music and weekend vibes 🎉 Who is in Douala?",tags:"#douala #party #datingparty",song:"🎵 Afrobeats Mix • Original sound",likes:"12.4K",comments:"328",photo:"https://images.unsplash.com/photo-1509631179647-0177331693ae?w=1000&auto=format&fit=crop"},
+{name:"Sarah",age:24,city:"Yaounde",bio:"New here 👋 Serious people only please ❤️",tags:"#newhere #yaounde #love",song:"🎵 Love Song • Sarah",likes:"8.1K",comments:"194",photo:"https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=1000&auto=format&fit=crop"},
+{name:"Grace",age:21,city:"Douala",bio:"Smile always 😊 Beach day tomorrow?",tags:"#smile #beach #douala",song:"🎵 Summer Vibes • Grace",likes:"21K",comments:"512",photo:"https://images.unsplash.com/photo-1529139574466-a303027c1d8b?w=1000&auto=format&fit=crop"},
+{name:"Chantal",age:25,city:"Douala",bio:"Party tonight 🎉 Send me a message",tags:"#party #nightlife #cameroon",song:"🎵 Party Mix • Chantal",likes:"9.7K",comments:"267",photo:"https://images.unsplash.com/photo-1496747611176-843222e1e57c?w=1000&auto=format&fit=crop"},
+{name:"Marie",age:23,city:"Douala",bio:"Coffee first? ☕ Business woman 💼",tags:"#coffee #business #dating",song:"🎵 Chill Vibes • Marie",likes:"6.3K",comments:"141",photo:"https://images.unsplash.com/photo-1483985988355-763728e1935b?w=1000&auto=format&fit=crop"},
+{name:"Nadia",age:22,city:"Douala",bio:"Yellow is my colour 💛 Say hi 👋",tags:"#fashion #douala #smile",song:"🎵 Happy Day • Nadia",likes:"15K",comments:"402",photo:"https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?w=1000&auto=format&fit=crop"}
+];
+var liked=[];try{liked=JSON.parse(localStorage.getItem('liked')||'[]');}catch(e){}
+var girls=all.filter(function(g){return liked.indexOf(g.name)>=0;});
+if(girls.length<3)girls=all;
+var html='';
+girls.forEach(function(g,i){
+html+='<div class="page" ondblclick="doubleLike('+i+')">'
++'<img class="bg" src="'+g.photo+'"><div class="shade"></div>'
++'<div class="bigHeart" id="heart'+i+'">❤️</div>'
++'<div class="info"><div class="user">@'+g.name.toLowerCase()+'_'+g.age+' <span class="verified">✓</span> • '+g.city+'</div>'
++'<div class="bio">'+g.bio+'</div><div class="tags">'+g.tags+'</div>'
++'<div class="song">'+g.song+'</div></div>'
++'<div class="side">'
++'<div class="item"><div class="avatarWrap" onclick="location.href=\'chat.html?name='+g.name+'\'"><img src="'+g.photo+'"><div class="follow">+</div></div></div>'
++'<div class="item" onclick="like(this)"><span class="icon">🤍</span><span class="count">'+g.likes+'</span></div>'
++'<div class="item" onclick="location.href=\'chat.html?name='+g.name+'\'"><span class="icon">💬</span><span class="count">'+g.comments+'</span></div>'
++'<div class="item" onclick="share(\''+g.name+'\')"><span class="icon">↗️</span><span class="count">Share</span></div>'
++'<img class="disc" src="'+g.photo+'">'
++'</div></div>';
 });
-}
+document.getElementById('feed').innerHTML=html;
+function like(el){var icon=el.querySelector('.icon');icon.innerText=icon.innerText=='🤍'?'❤️':'🤍';}
+function doubleLike(i){var h=document.getElementById('heart'+i);h.classList.add('show');setTimeout(function(){h.classList.remove('show');},700);}
+function share(name){if(navigator.share){navigator.share({title:'Dating Party',text:'See '+name+' on Dating Party',url:location.href});}else alert('Share '+name);}
 </script>
 </body>
-</htm>
+</html>
