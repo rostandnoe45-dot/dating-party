@@ -112,6 +112,20 @@ var allGirls=[
 {name:"Marie",age:23,city:"Douala",km:4,online:false,isNew:true,bio:"Business woman 💼 Coffee first?",tags:["Business","Coffee","Gym"],photos:["https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=900&auto=format&fit=crop","https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?w=900&auto=format&fit=crop"]}
 ];
 var girls=allGirls,i=0,p=0,history=[];
+  allGirls=[];girls=allGirls;var me=null;
+auth.onAuthStateChanged(function(user){
+if(!user){location.href='login.html';return;}
+me=user;
+db.collection('users').get().then(function(snap){
+var real=[];
+snap.forEach(function(doc){
+if(doc.id==me.uid)return;
+var u=doc.data();
+real.push({uid:doc.id,name:u.name||'Dating Party User',age:u.age||'',city:u.city||u.location||'Cameroon',km:5,online:true,isNew:true,bio:u.bio||'New on Dating Party',tags:u.tags||['Music','Party'],photos:[u.photo||'https://via.placeholder.com/900x1200?text=Dating+Party']});
+});
+allGirls=real;girls=allGirls;i=0;p=0;show();
+});
+});
 function setFilter(btn,type){
 var chips=document.querySelectorAll('.chip');
 chips.forEach(function(c){c.classList.remove('active');});
