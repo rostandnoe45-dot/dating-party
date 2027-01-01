@@ -1,31 +1,57 @@
-!DOCTYPE html>
+<!DOCTYPE html>
 <html>
 <head>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Dashboard</title>
+<title>Dating Party</title>
 <style>
-body{background:black;color:white;font-family:Arial;text-align:center;margin:0;padding-bottom:80px;}
-h2{color:#ff0066;}
-.card{background:#222;width:90%;max-width:380px;margin:15px auto;padding:20px;border-radius:15px;}
-.big{font-size:60px;}
-button{display:block;width:90%;max-width:380px;padding:16px;margin:10px auto;border:0;border-radius:12px;font-size:18px;font-weight:bold;background:#222;color:white;}
-.pink{background:#ff0066;}
-.nav{position:fixed;bottom:0;left:0;right:0;background:#111;padding:12px;display:flex;justify-content:space-around;}
-.nav a{color:white;text-decoration:none;font-size:14px;text-align:center;}
+body{background:#000;color:#fff;font-family:Arial;margin:0;padding-bottom:75px}
+.top{background:#111;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}
+.logo{color:#ff0066;font-size:24px;font-weight:bold}
+.icons a{color:#fff;text-decoration:none;font-size:22px;margin-left:16px}
+.stories{display:flex;gap:14px;overflow-x:auto;padding:16px;background:#111}
+.story{text-align:center;font-size:13px;min-width:68px;cursor:pointer}
+.circle{width:64px;height:64px;border-radius:50%;background:#333;border:3px solid #ff0066;display:flex;align-items:center;justify-content:center;font-size:32px;margin:auto;position:relative}
+.plus{position:absolute;right:-2px;bottom:-2px;background:#ff0066;width:24px;height:24px;border-radius:50%;font-size:18px;line-height:24px}
+.create{background:#111;margin-top:10px;padding:14px 16px;display:flex;gap:10px}
+.create input{flex:1;background:#222;border:0;border-radius:25px;padding:13px;color:#fff;font-size:15px}
+.create button{background:#ff0066;color:#fff;border:0;border-radius:25px;padding:0 18px;font-weight:bold}
+h3{padding:0 16px}
+.people{display:flex;gap:12px;overflow-x:auto;padding:0 16px}
+.person{background:#1a1a1a;border-radius:15px;padding:16px;text-align:center;min-width:125px}
+.person .face{font-size:55px}
+.person button{width:100%;padding:10px;border:0;border-radius:8px;background:#1877f2;color:#fff;font-weight:bold;margin-top:10px}
+.person button.sent{background:#444}
+.post{background:#111;margin-top:12px;padding:16px}
+.head{display:flex;gap:10px;align-items:center}
+.avatar{width:48px;height:48px;border-radius:50%;background:#333;display:flex;align-items:center;justify-content:center;font-size:26px}
+.small{color:#aaa;font-size:13px}
+.text{font-size:16px;line-height:1.5}
+.actions{display:flex;justify-content:space-around;border-top:1px solid #333;padding-top:12px;color:#ccc}
+.actions span{cursor:pointer}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#111;padding:10px;display:flex;justify-content:space-around;z-index:5}
+.nav a{color:#fff;text-decoration:none;font-size:13px;text-align:center}
 </style>
 </head>
 <body>
-<h2>🎉 DATING PARTY</h2>
-<div class="card">
-<div class="big">👤</div>
-<h3 id="user">Welcome!</h3>
-<p>📍 Douala</p>
+
+<div class="top">
+<div class="logo">🎉 Dating Party</div>
+<div class="icons"><a href="discover.html">🔍</a><a href="chat.html">💬</a></div>
 </div>
-<button class="pink" onclick="location.href='discover.html'">🔍 Discover Girls</button>
-<button onclick="location.href='chat.html'">💬 Messages</button>
-<button onclick="location.href='matches.html'">❤️ My Matches</button>
-<button onclick="location.href='friends.html'">👥 Friends</button>
-<button onclick="location.href='settings.html'">⚙️ Settings</button>
+
+<div class="stories" id="stories"></div>
+
+<div class="create">
+<div class="avatar">👤</div>
+<input id="postText" placeholder="What's on your mind?">
+<button onclick="addPost()">Post</button>
+</div>
+
+<h3>People you may know</h3>
+<div class="people" id="people"></div>
+
+<div id="feed"></div>
+
 <div class="nav">
 <a href="dashboard.html">🏠<br>Home</a>
 <a href="discover.html">🔍<br>Discover</a>
@@ -33,8 +59,68 @@ button{display:block;width:90%;max-width:380px;padding:16px;margin:10px auto;bor
 <a href="chat.html">💬<br>Messages</a>
 <a href="profile.html">👤<br>Profile</a>
 </div>
+
 <script>
 let name=localStorage.getItem('name')||localStorage.getItem('username')||'Friend';
-document.getElementById('user').innerHTML='Welcome, '+name+' 👋';
+let girls=[
+{name:"Amina",age:22,emoji:"👩",city:"Douala"},
+{name:"Sarah",age:24,emoji:"👱‍♀️",city:"Yaounde"},
+{name:"Grace",age:21,emoji:"👩🏾",city:"Douala"},
+{name:"Fatima",age:23,emoji:"🧕",city:"Buea"},
+{name:"Chantal",age:25,emoji:"👩🏽",city:"Douala"}
+];
+let demoPosts=[
+{name:"Amina",emoji:"👩",time:"2 hrs • Douala",text:"Hello everyone 😊 Who is in Douala this weekend? 🎉",likes:24},
+{name:"Sarah",emoji:"👱‍♀️",time:"5 hrs • Yaounde",text:"New here 👋 Looking for good friends and serious people only.",likes:18},
+{name:"Grace",emoji:"👩🏾",time:"Yesterday • Douala",text:"Beautiful day in Douala ☀️❤️",likes:41}
+];
+
+function drawStories(){
+let my=localStorage.getItem("myStatus")||"";
+let html=`<div class="story" onclick="addStatus()"><div class="circle">👤<span class="plus">+</span></div>Add status${my?'<br><span class="small">'+my+'</span>':''}</div>`;
+html+=girls.map(g=>`<div class="story" onclick="location.href='chat.html?name=${g.name}'"><div class="circle">${g.emoji}</div>${g.name}</div>`).join("");
+document.getElementById("stories").innerHTML=html;
+}
+function addStatus(){
+let s=prompt("Write your status:");
+if(s){localStorage.setItem("myStatus",s);drawStories();}
+}
+function drawPeople(){
+let sent=JSON.parse(localStorage.getItem("friendRequests")||"[]");
+document.getElementById("people").innerHTML=girls.map(g=>`
+<div class="person"><div class="face">${g.emoji}</div>
+<b>${g.name}, ${g.age}</b><div class="small">📍 ${g.city}</div>
+<button class="${sent.includes(g.name)?'sent':''}" onclick="addFriend('${g.name}')">${sent.includes(g.name)?'Request sent':'➕ Add Friend'}</button>
+<button style="background:#333" onclick="location.href='chat.html?name=${g.name}'">💬 Message</button>
+</div>`).join("");
+}
+function addFriend(n){
+let sent=JSON.parse(localStorage.getItem("friendRequests")||"[]");
+if(!sent.includes(n))sent.push(n);
+localStorage.setItem("friendRequests",JSON.stringify(sent));
+drawPeople();
+}
+function drawFeed(){
+let mine=JSON.parse(localStorage.getItem("myPosts")||"[]");
+let all=[...mine,...demoPosts];
+document.getElementById("feed").innerHTML=all.map((p,i)=>`
+<div class="post">
+<div class="head"><div class="avatar">${p.emoji}</div><div><b>${p.name}</b><div class="small">${p.time}</div></div></div>
+<p class="text">${p.text}</p>
+<div class="small">❤️ ${p.likes} likes</div>
+<div class="actions"><span onclick="like(this)">🤍 Like</span><span onclick="alert('Comments coming next')">💬 Comment</span><span>↗ Share</span></div>
+</div>`).join("");
+}
+function addPost(){
+let box=document.getElementById("postText");
+let t=box.value.trim(); if(!t)return;
+let mine=JSON.parse(localStorage.getItem("myPosts")||"[]");
+mine.unshift({name:name,emoji:"👤",time:"Just now • Douala",text:t.replace(/</g,""),likes:0});
+localStorage.setItem("myPosts",JSON.stringify(mine));
+box.value=""; drawFeed();
+}
+function like(el){el.innerHTML=el.innerHTML.includes("🤍")?"❤️ Liked":"🤍 Like";}
+drawStories(); drawPeople(); drawFeed();
 </script>
 </body>
+</html>
