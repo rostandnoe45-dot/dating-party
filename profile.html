@@ -1,38 +1,128 @@
 <!DOCTYPE html>
-<html>
-<head>
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<html><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Profile</title>
 <style>
-*{box-sizing:border-box;}
-body{background:black;color:white;font-family:Arial;margin:0;max-width:430px;margin:auto;padding:15px;text-align:center;}
-.card{background:#222;padding:20px;border-radius:12px;}
-.card img{width:160px;height:160px;border-radius:50%;object-fit:cover;}
-button{background:#00ff00;color:black;padding:14px;border:0;border-radius:8px;font-weight:bold;width:100%;margin:6px 0;font-size:16px;}
-</style>
-</head>
-<body>
-<div class="card">
-<img src="https://i.pravatar.cc/300?img=12">
-<h2 id="myname">My Name</h2>
-<p id="location"></p>
-<p id="age"></p>
-<p id="gender"></p>
-<p id="email"></p>
-<p id="contact"></p>
-<button onclick="location.href=discover.html">Discover</button>
-<button onclick="location.href=friends.html">Friends</button>
-<button onclick="location.href=matches.html">Matches</button>
-<button onclick="location.href=settings.html">Settings</button>
-<button onclick="location.href=dashboard.html">Dashbord</button>
+*{box-sizing:border-box;font-family:Arial}body{margin:0;background:#f0f2f5;padding-bottom:75px}
+.top{background:white;padding:14px 16px;font-size:26px;font-weight:bold;color:#1877f2;box-shadow:0 1px 5px #0002;position:sticky;top:0;z-index:5}
+.cover{height:210px;background:linear-gradient(135deg,#ff2e63,#ff7a59,#1877f2);background-size:cover;background-position:center}
+.head{background:white;padding:0 16px 16px;text-align:center;box-shadow:0 1px 5px #0001}
+.avatar{width:150px;height:150px;border-radius:50%;border:5px solid white;background:#dfe5e7;color:#8696a0;font-size:80px;display:flex;align-items:center;justify-content:center;overflow:hidden;margin:-75px auto 8px;position:relative}
+.avatar img{width:100%;height:100%;object-fit:cover}
+h1{margin:4px 0;font-size:30px}.sub{color:#65676b}
+.actions{display:flex;gap:8px;margin-top:16px}
+.actions button{flex:1;padding:12px;border:0;border-radius:9px;font-weight:bold;font-size:16px}
+.blue{background:#1877f2;color:white}.grey{background:#e4e6eb}
+.card{background:white;margin:14px;padding:16px;border-radius:12px;box-shadow:0 1px 5px #0001}
+.card h2{margin:0 0 12px;font-size:21px}
+.row{margin:11px 0;color:#333}.row b{color:#65676b}
+.photos{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;border-radius:10px;overflow:hidden}
+.photos img{width:100%;height:115px;object-fit:cover;background:#ddd}
+.empty{color:#888;text-align:center;padding:18px}
+.menu button{width:100%;text-align:left;padding:15px;border:0;border-bottom:1px solid #eee;background:white;font-size:17px}
+nav{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;justify-content:space-around;padding:10px;border-top:1px solid #ddd}
+nav a{text-decoration:none;color:#65676b;text-align:center;font-size:12px}
+nav .active{color:#1877f2;font-weight:bold}
+</style></head><body>
+
+<div class="top">dating party</div>
+<div class="cover" id="cover"></div>
+
+<div class="head">
+<div class="avatar" id="avatar">👤</div>
+<h1 id="name">Loading...</h1>
+<div class="sub" id="sub"></div>
+<div class="actions">
+<button class="blue" id="mainBtn">✏️ Edit Profile</button>
+<button class="grey" onclick="location.href='chat.html'">💬 Messages</button>
+<button class="grey" onclick="location.href='discover.html'">🔥 Discover</button>
+</div></div>
+
+<div class="card"><h2>Intro</h2><div id="intro"></div></div>
+
+<div class="card"><h2>Photos</h2><div class="photos" id="photos"></div></div>
+
+<div class="card menu">
+<button onclick="location.href='matches.html'">❤️ Matches</button>
+<button onclick="location.href='chat.html'">💬 Messages</button>
+<button onclick="location.href='discover.html'">🔥 Discover Friends</button>
+<button onclick="location.href='dashboard.html'">📊 Dashboard</button>
+<button onclick="logout()">🚪 Logout</button>
 </div>
+
+<nav>
+<a href="index.html">🏠<br>Home</a>
+<a href="discover.html">🔥<br>Discover</a>
+<a href="matches.html">❤️<br>Matches</a>
+<a href="chat.html">💬<br>Messages</a>
+<a class="active" href="profile.html">👤<br>Profile</a>
+</nav>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase.js"></script>
 <script>
-document.getElementById('myname').innerText = localStorage.getItem('Name') || localStorage.getItem('name') || localStorage.getItem('username') || 'No name saved';
-document.getElementById('location').innerText = '📍 ' + (localStorage.getItem('Location') || localStorage.getItem('location') || localStorage.getItem('Loction') || '');
-document.getElementById('age').innerText = 'Age: ' + (localStorage.getItem('Age') || localStorage.getItem('age') || '');
-document.getElementById('gender').innerText = 'Gender: ' + (localStorage.getItem('Gender') || localStorage.getItem('gender') || '');
-document.getElementById('email').innerText = 'Email: ' + (localStorage.getItem('Email') || localStorage.getItem('email') || '');
-document.getElementById('contact').innerText = 'Contact: ' + (localStorage.getItem('contact') || localStorage.getItem('Contact') || '');
-</script>
-</body>
-</html>
+let me=null,profile=null,profileId=null;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s||'').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+
+auth.onAuthStateChanged(async user=>{
+ if(!user){$('name').textContent='Please login first';return;}
+ me=user;
+ profileId=new URLSearchParams(location.search).get('uid')||me.uid;
+ try{
+  let doc=await db.collection('users').doc(profileId).get();
+  profile=doc.exists?doc.data():{};
+  draw();
+ }catch(e){alert(e.message);}
+});
+
+function draw(){
+ let p=profile;
+ let photo=p.photo||p.photoURL||p.profilePic||p.image||p.avatar||'';
+ let cover=p.cover||p.coverPhoto||photo;
+ if(cover)$('cover').style.backgroundImage=`url("${cover}")`;
+ $('avatar').innerHTML=photo?`<img src="${esc(photo)}">`:'👤';
+ $('name').textContent=p.name||me.displayName||'User';
+ $('sub').textContent=[p.age?p.age+' years':'',p.city||'',p.online?'🟢 Online':''].filter(Boolean).join(' • ');
+
+ $('intro').innerHTML=`
+ ${p.bio?`<div class="row">💬 ${esc(p.bio)}</div>`:''}
+ ${p.city?`<div class="row">📍 Lives in <b>${esc(p.city)}</b></div>`:''}
+ ${p.gender?`<div class="row">👤 <b>${esc(p.gender)}</b></div>`:''}
+ ${p.lookingFor?`<div class="row">❤️ Looking for <b>${esc(p.lookingFor)}</b></div>`:''}
+ ${p.email?`<div class="row">✉️ <b>${esc(p.email)}</b></div>`:''}
+ ${!p.bio&&!p.city?'<div class="empty">Add bio and city with Edit Profile</div>':''}`;
+
+ let pics=[];
+ if(Array.isArray(p.photos))pics=p.photos;
+ else if(photo)pics=[photo];
+ $('photos').innerHTML=pics.length
+  ?pics.map(x=>`<img src="${esc(x)}">`).join('')
+  :'<div class="empty">No photos yet</div>';
+
+ if(profileId===me.uid){
+  $('mainBtn').textContent='✏️ Edit Profile';
+  $('mainBtn').onclick=editProfile;
+ }else{
+  $('mainBtn').textContent='💬 Message';
+  $('mainBtn').onclick=()=>location.href='chat.html?uid='+profileId;
+ }
+}
+
+async function editProfile(){
+ let name=prompt('Name',profile.name||'');if(name===null)return;
+ let bio=prompt('Bio',profile.bio||'');if(bio===null)return;
+ let city=prompt('City',profile.city||'');if(city===null)return;
+ let photo=prompt('Profile picture link (leave empty if none)',profile.photo||'');
+ if(photo===null)return;
+ try{
+  await db.collection('users').doc(me.uid).set(
+   {name,bio,city,photo},{merge:true});
+  profile={...profile,name,bio,city,photo};draw();
+  alert('Profile updated ✅');
+ }catch(e){alert(e.message);}
+}
+async function logout(){await auth.signOut();location.href='index.html';}
+</script></body></html>
