@@ -9,8 +9,8 @@
 *{box-sizing:border-box}
 body{background:#000;color:#fff;font-family:Arial;margin:0;overflow:hidden}
 .top{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;justify-content:center;gap:24px;padding:18px;font-size:18px;font-weight:bold;text-shadow:1px 1px 5px #000}
-.top span{opacity:.65}
-.top .on{opacity:1;border-bottom:3px solid #fff;padding-bottom:5px}
+.top span{opacity:.65;cursor:pointer;padding-bottom:5px}
+.top .on{opacity:1;border-bottom:3px solid #fff}
 .top a{position:absolute;right:18px;color:#fff;text-decoration:none}
 #feed{height:100vh;overflow-y:scroll;scroll-snap-type:y mandatory;padding-bottom:65px}
 .page{position:relative;height:calc(100vh - 65px);scroll-snap-align:start;overflow:hidden;background:#111}
@@ -26,20 +26,45 @@ body{background:#000;color:#fff;font-family:Arial;margin:0;overflow:hidden}
 .side .item{margin:18px 0;cursor:pointer;text-shadow:1px 1px 5px #000}
 .side .icon{font-size:40px;display:block}
 .side .count{font-size:14px;font-weight:bold}
-.avatarWrap{position:relative;width:52px;height:52px;margin:auto}
+.avatarWrap{position:relative;width:52px;height:52px;margin:auto;cursor:pointer}
 .avatarWrap img{width:52px;height:52px;border-radius:50%;border:2px solid #fff;object-fit:cover}
-.follow{position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);width:21px;height:21px;border-radius:50%;background:#ff0066;font-size:17px;line-height:21px;font-weight:bold}
-.disc{width:46px;height:46px;border-radius:50%;margin:18px auto 0;object-fit:cover;border:9px solid #222;animation:spin 4s linear infinite}
+.follow{position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);width:21px;height:21px;border-radius:50%;background:#ff0066;font-size:15px;line-height:21px;font-weight:bold}
+.follow.done{background:#fff;color:#ff0066}
+.disc{width:46px;height:46px;border-radius:50%;margin:18px auto 0;object-fit:cover;border:9px solid #222;animation:spin 4s linear infinite;cursor:pointer}
 @keyframes spin{to{transform:rotate(360deg)}}
 .bigHeart{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%) scale(0);font-size:110px;z-index:4;pointer-events:none;transition:transform .25s}
 .bigHeart.show{transform:translate(-50%,-50%) scale(1)}
+.empty{text-align:center;padding:150px 30px}
+.empty button{background:#ff0066;color:#fff;border:0;border-radius:25px;padding:15px 28px;font-size:17px;font-weight:bold}
+#sheet{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:99;align-items:flex-end}
+.sheetBox{background:#1a1a1a;width:100%;border-radius:22px 22px 0 0;padding:22px;text-align:center}
+.sheetBox img{width:95px;height:95px;border-radius:50%;object-fit:cover;border:3px solid #ff0066}
+.sheetBox button{width:100%;padding:15px;border:0;border-radius:25px;font-size:16px;font-weight:bold;margin-top:10px;background:#333;color:#fff}
+#toast{display:none;position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#fff;color:#000;padding:12px 20px;border-radius:25px;font-weight:bold;z-index:100;white-space:nowrap}
 .nav{position:fixed;bottom:0;left:0;right:0;background:#000;padding:10px;display:flex;justify-content:space-around;z-index:10;border-top:1px solid #222}
 .nav a{color:#fff;text-decoration:none;font-size:13px;text-align:center}
 </style>
 </head>
 <body>
-<div class="top"><span>Following</span><span class="on">For You</span><a href="discover.html">🔍</a></div>
+<div class="top">
+<span id="tabFollowing" onclick="setTab('following')">Following</span>
+<span id="tabForYou" class="on" onclick="setTab('foryou')">For You</span>
+<a href="discover.html">🔍</a>
+</div>
 <div id="feed"></div>
+<div id="toast"></div>
+
+<div id="sheet" onclick="if(event.target==this)closeSheet()">
+<div class="sheetBox">
+<img id="sheetPhoto">
+<h2 id="sheetName" style="margin:10px 0 4px"></h2>
+<div id="sheetBio" style="color:#aaa"></div>
+<p id="sheetSong"></p>
+<button style="background:#ff0066" id="sheetChat">💬 Message</button>
+<button id="sheetFollow"></button>
+<button onclick="closeSheet()">Close</button>
+</div></div>
+
 <div class="nav">
 <a href="dashboard.html">🏠<br>Home</a><a href="discover.html">🔍<br>Discover</a>
 <a href="matches.html">❤️<br>Matches</a><a href="chat.html">💬<br>Messages</a>
@@ -54,11 +79,28 @@ var all=[
 {name:"Marie",age:23,city:"Douala",bio:"Coffee first? ☕ Business woman 💼",tags:"#coffee #business #dating",song:"🎵 Chill Vibes • Marie",likes:"6.3K",comments:"141",photo:"https://images.unsplash.com/photo-1483985988355-763728e1935b?w=1000&auto=format&fit=crop"},
 {name:"Nadia",age:22,city:"Douala",bio:"Yellow is my colour 💛 Say hi 👋",tags:"#fashion #douala #smile",song:"🎵 Happy Day • Nadia",likes:"15K",comments:"402",photo:"https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?w=1000&auto=format&fit=crop"}
 ];
-var liked=[];try{liked=JSON.parse(localStorage.getItem('liked')||'[]');}catch(e){}
-var girls=all.filter(function(g){return liked.indexOf(g.name)>=0;});
-if(girls.length<3)girls=all;
+var tab='foryou';
+function getList(key){try{return JSON.parse(localStorage.getItem(key)||'[]');}catch(e){return[];}}
+function toast(t){
+var el=document.getElementById('toast');el.innerText=t;el.style.display='block';
+setTimeout(function(){el.style.display='none';},1800);
+}
+function setTab(t){
+tab=t;
+document.getElementById('tabFollowing').className=t=='following'?'on':'';
+document.getElementById('tabForYou').className=t=='foryou'?'on':'';
+render();
+}
+function render(){
+var following=getList('following');
+var girls=tab=='following'?all.filter(function(g){return following.indexOf(g.name)>=0;}):all;
+if(!girls.length){
+document.getElementById('feed').innerHTML='<div class="empty"><div style="font-size:70px">👥</div><h2>People you follow</h2><p style="color:#aaa">Tap + on a person in For You, then they will appear here.</p><button onclick="setTab(\'foryou\')">Go to For You</button></div>';
+return;
+}
 var html='';
 girls.forEach(function(g,i){
+var isF=following.indexOf(g.name)>=0;
 html+='<div class="page" ondblclick="doubleLike('+i+')">'
 +'<img class="bg" src="'+g.photo+'"><div class="shade"></div>'
 +'<div class="bigHeart" id="heart'+i+'">❤️</div>'
@@ -66,17 +108,41 @@ html+='<div class="page" ondblclick="doubleLike('+i+')">'
 +'<div class="bio">'+g.bio+'</div><div class="tags">'+g.tags+'</div>'
 +'<div class="song">'+g.song+'</div></div>'
 +'<div class="side">'
-+'<div class="item"><div class="avatarWrap" onclick="location.href=\'chat.html?name='+g.name+'\'"><img src="'+g.photo+'"><div class="follow">+</div></div></div>'
++'<div class="item"><div class="avatarWrap" onclick="follow(\''+g.name+'\')"><img src="'+g.photo+'"><div class="follow '+(isF?'done':'')+'">'+(isF?'✓':'+')+'</div></div></div>'
 +'<div class="item" onclick="like(this)"><span class="icon">🤍</span><span class="count">'+g.likes+'</span></div>'
 +'<div class="item" onclick="location.href=\'chat.html?name='+g.name+'\'"><span class="icon">💬</span><span class="count">'+g.comments+'</span></div>'
 +'<div class="item" onclick="share(\''+g.name+'\')"><span class="icon">↗️</span><span class="count">Share</span></div>'
-+'<img class="disc" src="'+g.photo+'">'
++'<img class="disc" src="'+g.photo+'" onclick="openSheet(\''+g.name+'\')">'
 +'</div></div>';
 });
 document.getElementById('feed').innerHTML=html;
+document.getElementById('feed').scrollTop=0;
+}
+function follow(name){
+var f=getList('following'),pos=f.indexOf(name);
+if(pos>=0){f.splice(pos,1);toast('Unfollowed '+name);}
+else{f.push(name);toast('Following '+name+' ✓');}
+localStorage.setItem('following',JSON.stringify(f));
+render();
+}
+function openSheet(name){
+var g=all.filter(function(x){return x.name==name;})[0];
+var isF=getList('following').indexOf(name)>=0;
+document.getElementById('sheetPhoto').src=g.photo;
+document.getElementById('sheetName').innerText=g.name+', '+g.age+' ✓';
+document.getElementById('sheetBio').innerText='📍 '+g.city+' • '+g.bio;
+document.getElementById('sheetSong').innerText=g.song;
+document.getElementById('sheetChat').onclick=function(){location.href='chat.html?name='+g.name;};
+var fb=document.getElementById('sheetFollow');
+fb.innerText=isF?'✓ Following':'➕ Follow';
+fb.onclick=function(){follow(name);closeSheet();};
+document.getElementById('sheet').style.display='flex';
+}
+function closeSheet(){document.getElementById('sheet').style.display='none';}
 function like(el){var icon=el.querySelector('.icon');icon.innerText=icon.innerText=='🤍'?'❤️':'🤍';}
-function doubleLike(i){var h=document.getElementById('heart'+i);h.classList.add('show');setTimeout(function(){h.classList.remove('show');},700);}
-function share(name){if(navigator.share){navigator.share({title:'Dating Party',text:'See '+name+' on Dating Party',url:location.href});}else alert('Share '+name);}
+function doubleLike(i){var h=document.getElementById('heart'+i);if(!h)return;h.classList.add('show');setTimeout(function(){h.classList.remove('show');},700);}
+function share(name){if(navigator.share){navigator.share({title:'Dating Party',text:'See '+name+' on Dating Party',url:location.href});}else toast('Share '+name);}
+render();
 </script>
 </body>
 </html>
