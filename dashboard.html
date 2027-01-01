@@ -20,11 +20,12 @@ body{background:#000;color:#fff;font-family:Arial;margin:0;padding-bottom:75px}
 .create input{flex:1;background:#222;border:0;border-radius:25px;padding:13px;color:#fff;font-size:15px;min-width:0}
 .create button{background:#ff0066;color:#fff;border:0;border-radius:25px;padding:13px 18px;font-weight:bold}
 .attach{width:100%;margin-top:12px;background:#222!important}
-#preview img,#preview video{width:100%;border-radius:12px;margin-top:10px}
+#preview img{width:100%;border-radius:12px;margin-top:10px}
 h3{padding:0 16px}
 .people{display:flex;gap:12px;overflow-x:auto;padding:0 16px}
 .person{background:#1a1a1a;border-radius:15px;padding:16px;text-align:center;min-width:135px}
 .person img{width:110px;height:110px;border-radius:50%;object-fit:cover;border:3px solid #ff0066}
+.person .noimg{width:110px;height:110px;border-radius:50%;background:#333;font-size:55px;line-height:110px;margin:auto}
 .person button{width:100%;padding:10px;border:0;border-radius:8px;background:#1877f2;color:#fff;font-weight:bold;margin-top:10px}
 .person button.sent{background:#444}
 .post{background:#111;margin-top:12px;padding:16px}
@@ -33,8 +34,14 @@ h3{padding:0 16px}
 .small{color:#aaa;font-size:13px}
 .postimg{width:100%;border-radius:15px;margin-top:10px}
 .actions{display:flex;justify-content:space-around;border-top:1px solid #333;padding-top:12px;color:#ccc;margin-top:12px}
+.actions span{cursor:pointer}
 .nav{position:fixed;bottom:0;left:0;right:0;background:#111;padding:10px;display:flex;justify-content:space-around;z-index:5}
 .nav a{color:#fff;text-decoration:none;font-size:13px;text-align:center}
+.comments{margin-top:10px}
+.comment{background:#222;border-radius:10px;padding:8px 12px;margin:6px 0;font-size:14px}
+.crow{display:flex;gap:8px;margin-top:8px}
+.crow input{flex:1;background:#222;border:0;border-radius:20px;padding:10px;color:#fff;min-width:0}
+.crow button{background:#ff0066;color:#fff;border:0;border-radius:20px;padding:10px 14px}
 #viewer,#menu{display:none;position:fixed;inset:0;z-index:99;flex-direction:column}
 #viewer{background:#000}
 #menu{background:rgba(0,0,0,.6);justify-content:flex-end}
@@ -45,7 +52,6 @@ h3{padding:0 16px}
 .fill{height:100%;width:0;background:#fff}
 .vhead{padding:0 16px;font-weight:bold;font-size:18px;display:flex;justify-content:space-between}
 #vbody{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;font-size:28px;font-weight:bold;padding:25px;background-size:cover;background-position:center;text-shadow:2px 2px 5px #000}
-#vbody video{width:100%}
 .tapzone{position:absolute;top:90px;bottom:0;width:35%}
 </style>
 </head>
@@ -61,17 +67,17 @@ h3{padding:0 16px}
 <input id="postText" placeholder="What's on your mind?">
 <button onclick="addPost()">Post</button>
 </div>
-<button class="attach" onclick="document.getElementById('postFile').click()">🖼️ Add photo / video</button>
+<button class="attach" onclick="document.getElementById('postFile').click()">🖼️ Add photo</button>
 <div id="preview"></div>
 </div>
 
 <input type="file" id="profileFile" accept="image/*" hidden onchange="saveProfile(this)">
-<input type="file" id="statusFile" accept="image/*,video/*" hidden onchange="addStatusMedia(this)">
-<input type="file" id="postFile" accept="image/*,video/*" hidden onchange="attachPostMedia(this)">
+<input type="file" id="statusFile" accept="image/*" hidden onchange="addStatusMedia(this)">
+<input type="file" id="postFile" accept="image/*" hidden onchange="attachPostMedia(this)">
 
 <h3>People you may know</h3>
-<div class="people" id="people"></div>
-<div id="feed"></div>
+<div class="people" id="people"><p class="small" style="padding-left:16px">Loading people...</p></div>
+<div id="feed"><p class="small" style="padding:16px">Loading posts...</p></div>
 
 <div class="nav">
 <a href="dashboard.html">🏠<br>Home</a><a href="discover.html">🔍<br>Discover</a>
@@ -81,7 +87,7 @@ h3{padding:0 16px}
 <div id="menu" onclick="if(event.target==this)closeMenu()">
 <div class="sheet">
 <h3 style="padding:0">Add status</h3>
-<button onclick="closeMenu();document.getElementById('statusFile').click()">🖼️ Photo / video</button>
+<button onclick="closeMenu();document.getElementById('statusFile').click()">🖼️ Photo</button>
 <button onclick="addStatusText()">✍️ Text note</button>
 <button id="viewMine" onclick="viewMyStatus()">👁️ View my status</button>
 <button onclick="closeMenu()">✕ Cancel</button>
@@ -95,105 +101,187 @@ h3{padding:0 16px}
 <div class="tapzone" style="right:0" onclick="move(1)"></div>
 </div>
 
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase.js"></script>
 <script>
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}
-var myName=localStorage.getItem('name')||'Friend';
-var girls=[
-{name:"Amina",age:22,city:"Douala",photo:"https://randomuser.me/api/portraits/women/68.jpg",status:"Hello Douala 😊🎉"},
-{name:"Sarah",age:24,city:"Yaounde",photo:"https://randomuser.me/api/portraits/women/44.jpg",status:"New here 👋❤️"},
-{name:"Grace",age:21,city:"Douala",photo:"https://randomuser.me/api/portraits/women/65.jpg",status:"Beautiful day ☀️"},
-{name:"Fatima",age:23,city:"Buea",photo:"https://randomuser.me/api/portraits/women/17.jpg",status:"Hi everyone 🌸"},
-{name:"Chantal",age:25,city:"Douala",photo:"https://randomuser.me/api/portraits/women/21.jpg",status:"Party tonight 🎉"}
-];
-var demoPosts=[
-{name:"Amina",photo:girls[0].photo,time:"2 hrs • Douala",text:"Hello everyone 😊 Who is in Douala this weekend? 🎉",likes:24},
-{name:"Sarah",photo:girls[1].photo,time:"5 hrs • Yaounde",text:"New here 👋 Looking for good friends and serious people only.",likes:18},
-{name:"Grace",photo:girls[2].photo,time:"Yesterday • Douala",text:"Beautiful day in Douala ☀️❤️",likes:41}
-];
-var pending=null;
-function myStatuses(){try{return JSON.parse(localStorage.getItem('myStatuses')||'[]').filter(function(s){return s.type=='photo'||s.type=='video'||s.type=='text';});}catch(e){return[];}}
-function saveStatuses(s){try{localStorage.setItem('myStatuses',JSON.stringify(s));}catch(e){alert('File too big, use shorter video');}}
-function fileToData(file,cb){
-if(!file)return;
-if(file.type.indexOf('image')==0){
-var img=new Image();
-img.onload=function(){var c=document.createElement('canvas');var s=Math.min(1,900/img.width);c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',0.82));};
-img.src=URL.createObjectURL(file);
-}else{
-if(file.size>3000000){alert('Video too big, choose very short video');return;}
-var r=new FileReader();r.onload=function(){cb(r.result);};r.readAsDataURL(file);
+let me=null, myProfile={}, pendingPhoto=null, statuses=[], sentRequests=[];
+
+function esc(s){return (s||'').replace(/</g,'&lt;');}
+function timeAgo(t){
+  if(!t) return 'Just now';
+  const s=(Date.now()-t.toMillis())/1000;
+  if(s<60) return 'Just now';
+  if(s<3600) return Math.floor(s/60)+' min ago';
+  if(s<86400) return Math.floor(s/3600)+' hrs ago';
+  return Math.floor(s/86400)+' days ago';
 }
+
+auth.onAuthStateChanged(async user=>{
+  if(!user){ location.href='login.html'; return; }
+  me=user;
+  const doc=await db.collection('users').doc(me.uid).get();
+  myProfile=doc.exists?doc.data():{name:me.displayName||'Friend',photo:me.photoURL||''};
+  document.getElementById('myAvatar').innerHTML=myProfile.photo?'<img src="'+myProfile.photo+'">':'👤';
+  loadRequests(); loadPeople(); loadPosts(); loadStatuses();
+});
+
+async function saveProfile(i){
+  if(!i.files[0])return;
+  const data=await compressImage(i.files[0],500);
+  await db.collection('users').doc(me.uid).set({photo:data},{merge:true});
+  myProfile.photo=data;
+  document.getElementById('myAvatar').innerHTML='<img src="'+data+'">';
+  alert('Profile photo saved ✅');
 }
-function saveProfile(i){fileToData(i.files[0],function(d){localStorage.setItem('profilePhoto',d);drawAll();});}
-function addStatusMedia(i){var f=i.files[0];fileToData(f,function(d){var s=myStatuses();s.push({type:f.type.indexOf('video')==0?'video':'photo',data:d});saveStatuses(s);drawStories();alert('Status added ✅ Tap Add status, then View my status');});}
-function addStatusText(){closeMenu();var t=prompt('Write your status note:');if(!t)return;var s=myStatuses();s.push({type:'text',data:t});saveStatuses(s);drawStories();}
-function attachPostMedia(i){var f=i.files[0];fileToData(f,function(d){pending={type:f.type.indexOf('video')==0?'video':'photo',data:d};showPreview();});}
-function showPreview(){document.getElementById('preview').innerHTML=!pending?'':(pending.type=='photo'?'<img src="'+pending.data+'">':'<video src="'+pending.data+'" controls></video>');}
+async function attachPostMedia(i){
+  if(!i.files[0])return;
+  pendingPhoto=await compressImage(i.files[0],900);
+  document.getElementById('preview').innerHTML='<img src="'+pendingPhoto+'">';
+}
+async function addPost(){
+  const box=document.getElementById('postText'), t=box.value.trim();
+  if(!t && !pendingPhoto){alert('Write something or add photo');return;}
+  await db.collection('posts').add({
+    uid:me.uid, name:myProfile.name||'Friend', photo:myProfile.photo||'',
+    text:t, image:pendingPhoto||'', likes:[],
+    createdAt:firebase.firestore.FieldValue.serverTimestamp()
+  });
+  box.value=''; pendingPhoto=null; document.getElementById('preview').innerHTML='';
+}
+function loadPosts(){
+  db.collection('posts').orderBy('createdAt','desc').limit(50).onSnapshot(snap=>{
+    if(snap.empty){document.getElementById('feed').innerHTML='<p class="small" style="padding:16px">No posts yet. Be the first 🎉</p>';return;}
+    let html='';
+    snap.forEach(d=>{
+      const x=d.data(), liked=(x.likes||[]).includes(me.uid);
+      html+='<div class="post"><div class="head"><div class="avatar">'+(x.photo?'<img src="'+x.photo+'">':'👤')+'</div>'
+      +'<div><b>'+esc(x.name)+'</b><div class="small">'+timeAgo(x.createdAt)+'</div></div></div>'
+      +'<p>'+esc(x.text)+'</p>'
+      +(x.image?'<img class="postimg" src="'+x.image+'">':'')
+      +'<div class="small" style="margin-top:8px">❤️ '+(x.likes||[]).length+' likes</div>'
+      +'<div class="actions"><span onclick="toggleLike(\''+d.id+'\')">'+(liked?'❤️ Liked':'🤍 Like')+'</span>'
+      +'<span onclick="document.getElementById(\'ci-'+d.id+'\').focus()">💬 Comment</span>'
+      +'<span onclick="sharePost()">↗ Share</span></div>'
+      +'<div class="comments" id="comments-'+d.id+'"></div>'
+      +'<div class="crow"><input id="ci-'+d.id+'" placeholder="Write a comment...">'
+      +'<button onclick="addComment(\''+d.id+'\')">Send</button></div></div>';
+    });
+    document.getElementById('feed').innerHTML=html;
+    snap.forEach(d=>loadComments(d.id));
+  },e=>{document.getElementById('feed').innerHTML='<p style="padding:16px">Error: '+e.message+'</p>';});
+}
+async function toggleLike(id){
+  const ref=db.collection('posts').doc(id), doc=await ref.get();
+  const likes=doc.data().likes||[];
+  if(likes.includes(me.uid)) await ref.update({likes:firebase.firestore.FieldValue.arrayRemove(me.uid)});
+  else await ref.update({likes:firebase.firestore.FieldValue.arrayUnion(me.uid)});
+}
+function loadComments(postId){
+  db.collection('posts').doc(postId).collection('comments').orderBy('createdAt','asc')
+  .onSnapshot(snap=>{
+    let html='';
+    snap.forEach(d=>{const c=d.data();html+='<div class="comment"><b>'+esc(c.name)+'</b> '+esc(c.text)+'</div>';});
+    const el=document.getElementById('comments-'+postId);
+    if(el) el.innerHTML=html;
+  });
+}
+async function addComment(postId){
+  const input=document.getElementById('ci-'+postId), t=input.value.trim();
+  if(!t)return;
+  await db.collection('posts').doc(postId).collection('comments').add({
+    uid:me.uid,name:myProfile.name||'Friend',text:t,
+    createdAt:firebase.firestore.FieldValue.serverTimestamp()
+  });
+  input.value='';
+}
+function sharePost(){
+  if(navigator.share) navigator.share({title:'Dating Party',url:location.href});
+  else alert('Copy this link: '+location.href);
+}
+function loadRequests(){
+  db.collection('friendRequests').where('from','==',me.uid).onSnapshot(snap=>{
+    sentRequests=[]; snap.forEach(d=>sentRequests.push(d.data().to)); loadPeople();
+  });
+}
+let peopleCache=[];
+function loadPeople(){
+  db.collection('users').limit(50).onSnapshot(snap=>{
+    peopleCache=[];
+    snap.forEach(d=>{ if(d.id!==me.uid) peopleCache.push({uid:d.id,...d.data()}); });
+    drawPeople();
+  });
+}
+function drawPeople(){
+  if(!peopleCache.length){document.getElementById('people').innerHTML='<p class="small" style="padding-left:16px">No other users yet. Invite friends 🎉</p>';return;}
+  let html='';
+  peopleCache.forEach(p=>{
+    const sent=sentRequests.includes(p.uid);
+    html+='<div class="person">'+(p.photo?'<img src="'+p.photo+'">':'<div class="noimg">👤</div>')
+    +'<br><b>'+esc(p.name||'Friend')+(p.age?', '+esc(p.age):'')+'</b>'
+    +(p.gender?'<div class="small">'+esc(p.gender)+'</div>':'')
+    +'<button class="'+(sent?'sent':'')+'" onclick="addFriend(\''+p.uid+'\')">'+(sent?'Request sent':'➕ Add Friend')+'</button>'
+    +'<button style="background:#333" onclick="location.href=\'chat.html?uid='+p.uid+'&name='+encodeURIComponent(p.name||'Friend')+'\'">💬 Message</button></div>';
+  });
+  document.getElementById('people').innerHTML=html;
+}
+async function addFriend(uid){
+  if(sentRequests.includes(uid))return;
+  await db.collection('friendRequests').add({from:me.uid,to:uid,status:'pending',createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+}
+// STATUS
+function loadStatuses(){
+  const dayAgo=new Date(Date.now()-24*3600*1000);
+  db.collection('statuses').where('createdAt','>',dayAgo).orderBy('createdAt','desc')
+  .onSnapshot(snap=>{
+    statuses=[]; snap.forEach(d=>statuses.push({id:d.id,...d.data()}));
+    drawStories();
+  },()=>drawStories());
+}
 function drawStories(){
-var p=localStorage.getItem('profilePhoto'),s=myStatuses(),last=s[s.length-1];
-var mine=(last&&last.type=='photo')?'<img src="'+last.data+'">':(p?'<img src="'+p+'">':'👤');
-var html='<div class="story" onclick="openMenu()"><div class="circle">'+mine+'<span class="plus">+</span></div>'+(s.length?'My Status':'Add status')+'</div>';
-girls.forEach(function(g,i){html+='<div class="story" onclick="openViewer('+(s.length+i)+')"><div class="circle"><img src="'+g.photo+'"></div>'+g.name+'</div>';});
-document.getElementById('stories').innerHTML=html;
-document.getElementById('myAvatar').innerHTML=p?'<img src="'+p+'">':'👤';
+  const mine=statuses.filter(s=>s.uid===me.uid);
+  const last=mine[0];
+  const img=(last&&last.type=='photo')?last.data:myProfile.photo;
+  let html='<div class="story" onclick="openMenu()"><div class="circle">'+(img?'<img src="'+img+'">':'👤')+'<span class="plus">+</span></div>'+(mine.length?'My Status':'Add status')+'</div>';
+  const seen={};
+  statuses.forEach((s,i)=>{
+    if(s.uid===me.uid||seen[s.uid])return; seen[s.uid]=1;
+    html+='<div class="story" onclick="openViewer('+i+')"><div class="circle">'+(s.type=='photo'?'<img src="'+s.data+'">':(s.photo?'<img src="'+s.photo+'">':'👤'))+'</div>'+esc(s.name)+'</div>';
+  });
+  document.getElementById('stories').innerHTML=html;
 }
-function openMenu(){document.getElementById('viewMine').style.display=myStatuses().length?'block':'none';document.getElementById('menu').style.display='flex';}
+async function addStatusMedia(i){
+  if(!i.files[0])return;
+  const data=await compressImage(i.files[0],900);
+  await db.collection('statuses').add({uid:me.uid,name:myProfile.name||'Friend',photo:myProfile.photo||'',type:'photo',data:data,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+  alert('Status added ✅');
+}
+async function addStatusText(){
+  closeMenu(); const t=prompt('Write your status note:'); if(!t)return;
+  await db.collection('statuses').add({uid:me.uid,name:myProfile.name||'Friend',photo:myProfile.photo||'',type:'text',data:t,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+}
+function openMenu(){
+  document.getElementById('viewMine').style.display=statuses.some(s=>s.uid===me.uid)?'block':'none';
+  document.getElementById('menu').style.display='flex';
+}
 function closeMenu(){document.getElementById('menu').style.display='none';}
-function allStatuses(){
-var a=myStatuses().map(function(s){return{name:'My Status',type:s.type,data:s.data,text:''};});
-girls.forEach(function(g){a.push({name:g.name+', '+g.age,type:'photo',data:g.photo,text:g.status});});
-return a;
-}
-var cur=0,timer=null;
-function viewMyStatus(){closeMenu();openViewer(0);}
+let cur=0,timer=null;
+function viewMyStatus(){closeMenu();const i=statuses.findIndex(s=>s.uid===me.uid);if(i>=0)openViewer(i);}
 function openViewer(i){cur=i;document.getElementById('viewer').style.display='flex';showStatus();}
 function showStatus(){
-clearInterval(timer);var all=allStatuses(),g=all[cur];
-document.getElementById('vname').innerText=g.name;
-var b=document.getElementById('vbody');b.style.backgroundImage='none';b.style.background='#111';
-if(g.type=='photo'){b.style.backgroundImage='url('+g.data+')';b.innerHTML=g.text||'';}
-else if(g.type=='video'){b.innerHTML='<video src="'+g.data+'" autoplay controls></video>';}
-else{b.style.background='#ff0066';b.innerHTML=g.data;}
-var bars='';all.forEach(function(x,i){bars+='<div class="bar"><div class="fill" id="fill'+i+'" style="width:'+(i<cur?100:0)+'%"></div></div>';});
-document.getElementById('bars').innerHTML=bars;
-var w=0;timer=setInterval(function(){w+=2;var f=document.getElementById('fill'+cur);if(f)f.style.width=w+'%';if(w>=100)move(1);},100);
+  clearInterval(timer); const g=statuses[cur]; if(!g){closeViewer();return;}
+  document.getElementById('vname').innerText=g.name;
+  const b=document.getElementById('vbody'); b.style.backgroundImage='none'; b.style.background='#111';
+  if(g.type=='photo'){b.style.backgroundImage='url('+g.data+')';b.innerHTML='';}
+  else{b.style.background='#ff0066';b.innerHTML=esc(g.data);}
+  let bars=''; statuses.forEach((x,i)=>{bars+='<div class="bar"><div class="fill" id="fill'+i+'" style="width:'+(i<cur?100:0)+'%"></div></div>';});
+  document.getElementById('bars').innerHTML=bars;
+  let w=0; timer=setInterval(()=>{w+=2;const f=document.getElementById('fill'+cur);if(f)f.style.width=w+'%';if(w>=100)move(1);},100);
 }
-function move(d){cur+=d;if(cur<0)cur=0;if(cur>=allStatuses().length){closeViewer();return;}showStatus();}
+function move(d){cur+=d;if(cur<0)cur=0;if(cur>=statuses.length){closeViewer();return;}showStatus();}
 function closeViewer(){clearInterval(timer);document.getElementById('viewer').style.display='none';}
-function drawPeople(){
-var sent=[];try{sent=JSON.parse(localStorage.getItem('friendRequests')||'[]');}catch(e){}
-var html='';girls.forEach(function(g){
-html+='<div class="person"><img src="'+g.photo+'"><br><b>'+g.name+', '+g.age+'</b><div class="small">📍 '+g.city+'</div>'
-+'<button class="'+(sent.indexOf(g.name)>=0?'sent':'')+'" onclick="addFriend(\''+g.name+'\')">'+(sent.indexOf(g.name)>=0?'Request sent':'➕ Add Friend')+'</button>'
-+'<button style="background:#333" onclick="location.href=\'chat.html?name='+g.name+'\'">💬 Message</button></div>';
-});
-document.getElementById('people').innerHTML=html;
-}
-function addFriend(n){var s=[];try{s=JSON.parse(localStorage.getItem('friendRequests')||'[]');}catch(e){}if(s.indexOf(n)<0)s.push(n);localStorage.setItem('friendRequests',JSON.stringify(s));drawPeople();}
-function drawFeed(){
-var mine=[];try{mine=JSON.parse(localStorage.getItem('myPosts')||'[]');}catch(e){}
-mine=mine.filter(function(x){return x.mediaType!='audio';});
-var p=localStorage.getItem('profilePhoto'),html='';
-mine.concat(demoPosts).forEach(function(x){
-var av=(x.mine&&p)?'<img src="'+p+'">':(x.photo?'<img src="'+x.photo+'">':'👤');
-var media='';
-if(x.mediaType=='photo')media='<img class="postimg" src="'+x.media+'">';
-else if(x.mediaType=='video')media='<video class="postimg" src="'+x.media+'" controls></video>';
-else if(!x.mine&&x.photo)media='<img class="postimg" src="'+x.photo+'">';
-html+='<div class="post"><div class="head"><div class="avatar">'+av+'</div><div><b>'+x.name+'</b><div class="small">'+x.time+'</div></div></div><p>'+(x.text||'')+'</p>'+media+'<div class="small">❤️ '+x.likes+' likes</div><div class="actions"><span onclick="this.innerHTML=\'❤️ Liked\'">🤍 Like</span><span>💬 Comment</span><span>↗ Share</span></div></div>';
-});
-document.getElementById('feed').innerHTML=html;
-}
-function addPost(){
-var box=document.getElementById('postText'),t=box.value.trim();
-if(!t&&!pending){alert('Write something or add photo/video');return;}
-var mine=[];try{mine=JSON.parse(localStorage.getItem('myPosts')||'[]');}catch(e){}
-mine.unshift({name:myName,mine:true,time:'Just now • Douala',text:t.replace(/</g,''),likes:0,mediaType:pending?pending.type:null,media:pending?pending.data:null});
-try{localStorage.setItem('myPosts',JSON.stringify(mine));}catch(e){alert('File too big');return;}
-box.value='';pending=null;showPreview();drawFeed();
-}
-function drawAll(){drawStories();drawPeople();drawFeed();}
-drawAll();
 </script>
 </body>
 </html>
