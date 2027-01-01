@@ -1,62 +1,109 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Messages</title>
+<style>
+*{box-sizing:border-box;font-family:Arial}body{margin:0;background:#fff5f7;padding-bottom:70px}
+header{background:linear-gradient(135deg,#ff2e63,#ff7a59);color:white;padding:18px;font-size:24px;font-weight:bold}
+#search{width:92%;margin:14px 4%;padding:13px;border:1px solid #ddd;border-radius:25px}
+.person{display:flex;gap:12px;align-items:center;background:white;margin:10px 14px;padding:12px;border-radius:16px;box-shadow:0 2px 8px #0001}
+.avatar{width:55px;height:55px;border-radius:50%;background:#ffe0e8;display:flex;align-items:center;justify-content:center;font-size:28px;overflow:hidden}
+.name{font-weight:bold;font-size:17px}.last{color:#777;margin-top:4px}
+#chat{display:none;flex-direction:column;height:100vh}
+.chatTop{background:linear-gradient(135deg,#ff2e63,#ff7a59);color:white;padding:16px;display:flex;gap:14px;align-items:center;font-size:20px;font-weight:bold}
+.chatTop button{background:none;border:0;color:white;font-size:24px}
+#msgs{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:8px}
+.bubble{max-width:75%;padding:11px 14px;border-radius:18px;background:white}
+.me{align-self:flex-end;background:#ff2e63;color:white}.them{align-self:flex-start}
+.sendBox{display:flex;gap:8px;padding:10px;background:white}
+#text{flex:1;padding:13px;border:1px solid #ddd;border-radius:25px}
+.sendBox button{background:#ff2e63;color:white;border:0;border-radius:25px;padding:0 20px;font-weight:bold}
+nav{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;justify-content:space-around;padding:10px;border-top:1px solid #eee}
+nav a{text-decoration:none;color:#555;text-align:center;font-size:12px}nav .active{color:#ff2e63;font-weight:bold}
+</style></head><body>
+
+<div id="list">
+<header>💬 Messages</header>
+<input id="search" placeholder="Search..." oninput="draw()">
+<div id="people"><p style="padding:16px">Loading users...</p></div>
+</div>
+
+<div id="chat">
+<div class="chatTop"><button onclick="closeChat()">←</button><span id="chatName"></span></div>
+<div id="msgs"></div>
+<div class="sendBox">
+<input id="text" placeholder="Type a message..." onkeydown="if(event.key==='Enter')send()">
+<button onclick="send()">Send</button>
+</div></div>
+
+<nav>
+<a href="index.html">🏠<br>Home</a>
+<a href="discover.html">🔥<br>Discover</a>
+<a href="matches.html">❤️<br>Matches</a>
+<a class="active" href="chat.html">💬<br>Messages</a>
+<a href="profile.html">👤<br>Profile</a>
+</nav>
+
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase.js"></script>
 <script>
-let me=null, people=[], current=null, stopMsgs=null;
+let me=null,people=[],current=null,stopMsgs=null;
 const esc=s=>String(s||'').replace(/</g,'&lt;');
 
 auth.onAuthStateChanged(async user=>{
-  if(!user){document.getElementById('people').innerHTML='<p style="padding:16px">Please login first.</p>';return;}
-  me=user;
+ if(!user){peopleEl().innerHTML='<p style="padding:16px">Please login first.</p>';return;}
+ me=user;
+ try{
   const snap=await db.collection('users').get();
   people=snap.docs.filter(d=>d.id!==me.uid).map(d=>({uid:d.id,...d.data()}));
   draw();
   const start=new URLSearchParams(location.search).get('uid');
-  if(start) openChat(start);
+  if(start)openChat(start);
+ }catch(e){peopleEl().innerHTML='<p style="padding:16px">'+esc(e.message)+'</p>';}
 });
-
+function peopleEl(){return document.getElementById('people');}
 function draw(){
-  let q=document.getElementById('search').value.toLowerCase();
-  document.getElementById('people').innerHTML=
-    people.filter(p=>(p.name||'').toLowerCase().includes(q)).map(p=>`
-    <div class="person" onclick="openChat('${p.uid}')">
-      <div class="avatar">${p.photo?`<img src="${p.photo}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`:'👤'}</div>
-      <div><div class="name">${esc(p.name||'User')}${p.age?', '+p.age:''}</div>
-      <div class="last">Tap to message</div></div>
-    </div>`).join('') || '<p style="padding:16px">No users yet.</p>';
+ let q=document.getElementById('search').value.toLowerCase();
+ peopleEl().innerHTML=people
+ .filter(p=>(p.name||'').toLowerCase().includes(q))
+ .map(p=>`<div class="person" onclick="openChat('${p.uid}')">
+ <div class="avatar">${p.photo?`<img src="${p.photo}" style="width:100%;height:100%;object-fit:cover">`:'👤'}</div>
+ <div><div class="name">${esc(p.name||'User')}${p.age?', '+p.age:''}</div>
+ <div class="last">Tap to message</div></div></div>`).join('')
+ ||'<p style="padding:16px">No other users yet.</p>';
 }
-
 function chatId(){return [me.uid,current.uid].sort().join('_');}
-
 function openChat(uid){
-  current=people.find(p=>p.uid===uid); if(!current)return;
-  document.getElementById('list').style.display='none';
-  document.getElementById('chat').style.display='flex';
-  document.getElementById('chatName').textContent=current.name||'User';
-  if(stopMsgs)stopMsgs();
-  stopMsgs=db.collection('chats').doc(chatId()).collection('messages')
-    .orderBy('createdAt').onSnapshot(snap=>{
-      document.getElementById('msgs').innerHTML=snap.docs.map(d=>{
-        let m=d.data();
-        return `<div class="bubble ${m.senderId===me.uid?'me':'them'}">${esc(m.text)}</div>`;
-      }).join('');
-      let box=document.getElementById('msgs'); box.scrollTop=box.scrollHeight;
-    },e=>alert(e.message));
+ current=people.find(p=>p.uid===uid);if(!current)return;
+ document.getElementById('list').style.display='none';
+ document.querySelector('nav').style.display='none';
+ document.getElementById('chat').style.display='flex';
+ document.getElementById('chatName').textContent=current.name||'User';
+ if(stopMsgs)stopMsgs();
+ stopMsgs=db.collection('chats').doc(chatId()).collection('messages')
+ .orderBy('createdAt').onSnapshot(snap=>{
+  document.getElementById('msgs').innerHTML=snap.docs.map(d=>{
+   let m=d.data();
+   return `<div class="bubble ${m.senderId===me.uid?'me':'them'}">${esc(m.text)}</div>`;
+  }).join('');
+  let b=document.getElementById('msgs');b.scrollTop=b.scrollHeight;
+ },e=>alert(e.message));
 }
-
 function closeChat(){
-  if(stopMsgs)stopMsgs();
-  document.getElementById('chat').style.display='none';
-  document.getElementById('list').style.display='block';
+ if(stopMsgs)stopMsgs();
+ document.getElementById('chat').style.display='none';
+ document.getElementById('list').style.display='block';
+ document.querySelector('nav').style.display='flex';
 }
-
 async function send(){
-  let box=document.getElementById('text'), t=box.value.trim();
-  if(!t||!current)return; box.value='';
+ let box=document.getElementById('text'),t=box.value.trim();
+ if(!t||!current)return;box.value='';
+ try{
   await db.collection('chats').doc(chatId()).collection('messages').add({
-    text:t, senderId:me.uid,
-    createdAt:firebase.firestore.FieldValue.serverTimestamp()
-  });
+   text:t,senderId:me.uid,
+   createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+ }catch(e){alert(e.message);}
 }
-</script>
+</script></body></html>
