@@ -1,42 +1,83 @@
 <!DOCTYPE html>
 <html>
 <head>
-	<title>Register</title>
-
-	<style>
-	.box{color:white;background:#222;}a{color:cryan;}
-		body{background:black;font-family:Arial;}.box{background:black;padding:30px;border-radius:15px;width:300px;margin:100px auto;text-align:center;}
-		input{width:100%padding:12px;box-box;}
-		button{width:100%;padding:12px;background:#00ff00;color:green;border:none;}
-		 box{background:#222;}input{width:100%;}button{color:black;font-weigth:bold;}a{color:cyan;}
-	</style>>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Register - Dating Party</title>
+<style>
+body{background:#000;font-family:Arial;color:#fff;margin:0}
+.box{background:#222;padding:30px;border-radius:15px;width:90%;max-width:340px;margin:50px auto;text-align:center;box-sizing:border-box}
+input,select{width:100%;padding:12px;margin:6px 0;border-radius:8px;border:none;box-sizing:border-box}
+button{width:100%;padding:12px;background:#00ff00;color:#000;border:none;border-radius:8px;font-weight:bold;margin-top:10px;cursor:pointer}
+.google{background:#fff}
+a{color:cyan}
+#msg{color:#ff6666;font-size:14px}
+label{font-size:14px;color:#ccc}
+</style>
 </head>
 <body>
-	<div class="box"> 
+<div class="box">
 <h2>Create Account</h2>
-<p> Join DP Dating party</p>
-<input type="text" placeholder="Your Name"id="Name">
-<br><br>
-<input type="email" placeholder="Email"id="email">
-<input type="contact" placeholder="contact"id="contact">
-<br><br>
-<input type="password" placeholder="Password"id="password">
-<input type="text" placeholder="Gender(Male/Female)"id="gender">
-<input type="number" placeholder="Age"id="age">
-<input type="text" placeholder="Loction"id="location">
+<p>Join DP Dating Party 🎉</p>
+<input type="text" placeholder="Your Name" id="name">
+<input type="email" placeholder="Email" id="email">
+<input type="tel" placeholder="Contact / WhatsApp" id="contact">
+<input type="password" placeholder="Password (6+ characters)" id="password">
+<select id="gender">
+<option value="">Gender</option>
+<option>Male</option>
+<option>Female</option>
+</select>
+<input type="number" placeholder="Age" id="age">
+<input type="text" placeholder="Location / City" id="location">
+<label>Profile Photo (optional)</label>
+<input type="file" id="photo" accept="image/*">
 <button onclick="register()">Register</button>
-<p>Already have an account? <a href="login">Login</a></p>
+<button class="google" onclick="googleLogin()">Continue with Google</button>
+<p id="msg"></p>
+<p>Already have an account? <a href="login.html">Login</a></p>
 </div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase.js"></script>
 <script>
-function register(){
-localStorage.setItem('Name',document.getElementById('Name').value);
-localStorage.setItem('email',document.getElementById('email').value);
-localStorage.setItem('contact',document.getElementById('contact').value);
-localStorage.setItem('gender',document.getElementById('gender').value);
-localStorage.setItem('age',document.getElementById('age').value);
-localStorage.setItem('location',document.getElementById('location').value);
-location.href='profile.html';
+async function saveProfile(user, extra={}) {
+  let photoData = extra.photo || "";
+  const file = document.getElementById('photo').files[0];
+  if (file) photoData = await compressImage(file, 500);
+  await db.collection('users').doc(user.uid).set({
+    name: document.getElementById('name').value || user.displayName || "",
+    email: user.email,
+    contact: document.getElementById('contact').value,
+    gender: document.getElementById('gender').value,
+    age: document.getElementById('age').value,
+    location: document.getElementById('location').value,
+    photo: photoData,
+    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+  }, {merge:true});
 }
-</script>S
+async function register(){
+  const msg = document.getElementById('msg');
+  try{
+    msg.style.color="#00ff00"; msg.textContent="Creating account...";
+    const cred = await auth.createUserWithEmailAndPassword(
+      document.getElementById('email').value.trim(),
+      document.getElementById('password').value
+    );
+    await saveProfile(cred.user);
+    location.href = 'dashboard.html';
+  }catch(e){ msg.style.color="#ff6666"; msg.textContent = e.message; }
+}
+async function googleLogin(){
+  const msg = document.getElementById('msg');
+  try{
+    const provider = new firebase.auth.GoogleAuthProvider();
+    const cred = await auth.signInWithPopup(provider);
+    await saveProfile(cred.user, {photo: cred.user.photoURL || ""});
+    location.href = 'dashboard.html';
+  }catch(e){ msg.textContent = e.message; }
+}
+</script>
 </body>
 </html>
