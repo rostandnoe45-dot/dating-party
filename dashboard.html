@@ -13,41 +13,39 @@ body{background:#000;color:#fff;font-family:Arial;margin:0;padding-bottom:75px}
 .stories{display:flex;gap:14px;overflow-x:auto;padding:16px;background:#111}
 .story{text-align:center;font-size:13px;min-width:68px;cursor:pointer}
 .circle{width:64px;height:64px;border-radius:50%;background:#333;border:3px solid #ff0066;display:flex;align-items:center;justify-content:center;font-size:32px;margin:auto;position:relative;overflow:hidden}
-.circle img{width:100%;height:100%;object-fit:cover}
+.circle img,.avatar img{width:100%;height:100%;object-fit:cover}
 .plus{position:absolute;right:0;bottom:0;background:#ff0066;width:24px;height:24px;border-radius:50%;font-size:18px;line-height:24px;z-index:2}
 .create{background:#111;margin-top:10px;padding:14px 16px;display:flex;gap:10px;align-items:center}
 .create input{flex:1;background:#222;border:0;border-radius:25px;padding:13px;color:#fff;font-size:15px}
 .create button{background:#ff0066;color:#fff;border:0;border-radius:25px;padding:13px 18px;font-weight:bold}
 h3{padding:0 16px}
 .people{display:flex;gap:12px;overflow-x:auto;padding:0 16px}
-.person{background:#1a1a1a;border-radius:15px;padding:16px;text-align:center;min-width:125px}
-.person .face{font-size:55px}
+.person{background:#1a1a1a;border-radius:15px;padding:16px;text-align:center;min-width:135px}
+.person img{width:110px;height:110px;border-radius:50%;object-fit:cover;border:3px solid #ff0066}
 .person button{width:100%;padding:10px;border:0;border-radius:8px;background:#1877f2;color:#fff;font-weight:bold;margin-top:10px}
 .person button.sent{background:#444}
 .post{background:#111;margin-top:12px;padding:16px}
 .head{display:flex;gap:10px;align-items:center}
 .avatar{width:48px;height:48px;border-radius:50%;background:#333;display:flex;align-items:center;justify-content:center;font-size:26px;overflow:hidden;flex-shrink:0;cursor:pointer}
-.avatar img{width:100%;height:100%;object-fit:cover}
 .small{color:#aaa;font-size:13px}
+.postimg{width:100%;border-radius:15px;margin-top:10px}
 .text{font-size:16px;line-height:1.5}
-.actions{display:flex;justify-content:space-around;border-top:1px solid #333;padding-top:12px;color:#ccc}
+.actions{display:flex;justify-content:space-around;border-top:1px solid #333;padding-top:12px;color:#ccc;margin-top:12px}
 .nav{position:fixed;bottom:0;left:0;right:0;background:#111;padding:10px;display:flex;justify-content:space-around;z-index:5}
 .nav a{color:#fff;text-decoration:none;font-size:13px;text-align:center}
 #viewer{display:none;position:fixed;inset:0;background:#000;z-index:99;flex-direction:column}
 .bars{display:flex;gap:5px;padding:12px}
 .bar{flex:1;height:4px;background:#555;border-radius:4px;overflow:hidden}
 .fill{height:100%;width:0;background:#fff}
-.vhead{padding:0 16px;font-weight:bold;font-size:18px;display:flex;justify-content:space-between}
-#vbody{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;font-size:28px;padding:20px;background-size:cover;background-position:center}
+.vhead{padding:0 16px;font-weight:bold;font-size:18px;display:flex;justify-content:space-between;z-index:2}
+#vbody{flex:1;display:flex;align-items:flex-end;justify-content:center;text-align:center;font-size:26px;font-weight:bold;padding:30px;background-size:cover;background-position:center;text-shadow:2px 2px 5px #000}
 .tapzone{position:absolute;top:80px;bottom:0;width:50%}
 </style>
 </head>
 <body>
 <div class="top"><div class="logo">🎉 Dating Party</div>
 <div class="icons"><a href="discover.html">🔍</a><a href="chat.html">💬</a></div></div>
-
 <div class="stories" id="stories"></div>
-
 <div class="create">
 <div class="avatar" id="myAvatar" onclick="document.getElementById('profileFile').click()">👤</div>
 <input id="postText" placeholder="What's on your mind?">
@@ -55,38 +53,34 @@ h3{padding:0 16px}
 </div>
 <input type="file" id="profileFile" accept="image/*" hidden onchange="savePhoto(this,'profilePhoto')">
 <input type="file" id="statusFile" accept="image/*" hidden onchange="savePhoto(this,'statusPhoto')">
-
 <h3>People you may know</h3>
 <div class="people" id="people"></div>
 <div id="feed"></div>
-
 <div class="nav">
 <a href="dashboard.html">🏠<br>Home</a><a href="discover.html">🔍<br>Discover</a>
 <a href="matches.html">❤️<br>Matches</a><a href="chat.html">💬<br>Messages</a>
 <a href="profile.html">👤<br>Profile</a></div>
-
 <div id="viewer">
 <div class="bars" id="bars"></div>
-<div class="vhead"><span id="vname"></span><span onclick="closeViewer()" style="cursor:pointer">✕</span></div>
+<div class="vhead"><span id="vname"></span><span onclick="closeViewer()">✕</span></div>
 <div id="vbody"></div>
 <div class="tapzone" style="left:0" onclick="move(-1)"></div>
 <div class="tapzone" style="right:0" onclick="move(1)"></div>
 </div>
-
 <script>
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}
 let myName=localStorage.getItem('name')||'Friend';
 let girls=[
-{name:"Amina",age:22,emoji:"👩",city:"Douala",status:"Hello Douala 😊🎉",color:"#ff0066"},
-{name:"Sarah",age:24,emoji:"👱‍♀️",city:"Yaounde",status:"New here 👋❤️",color:"#7b1fa2"},
-{name:"Grace",age:21,emoji:"👩🏾",city:"Douala",status:"Beautiful day ☀️",color:"#00838f"},
-{name:"Fatima",age:23,emoji:"🧕",city:"Buea",status:"Hi everyone 🌸",color:"#ef6c00"},
-{name:"Chantal",age:25,emoji:"👩🏽",city:"Douala",status:"Party tonight 🎉",color:"#2e7d32"}
+{name:"Amina",age:22,city:"Douala",photo:"https://randomuser.me/api/portraits/women/68.jpg",status:"Hello Douala 😊🎉"},
+{name:"Sarah",age:24,city:"Yaounde",photo:"https://randomuser.me/api/portraits/women/44.jpg",status:"New here 👋❤️"},
+{name:"Grace",age:21,city:"Douala",photo:"https://randomuser.me/api/portraits/women/65.jpg",status:"Beautiful day ☀️"},
+{name:"Fatima",age:23,city:"Buea",photo:"https://randomuser.me/api/portraits/women/17.jpg",status:"Hi everyone 🌸"},
+{name:"Chantal",age:25,city:"Douala",photo:"https://randomuser.me/api/portraits/women/21.jpg",status:"Party tonight 🎉"}
 ];
 let demoPosts=[
-{name:"Amina",emoji:"👩",time:"2 hrs • Douala",text:"Hello everyone 😊 Who is in Douala this weekend? 🎉",likes:24},
-{name:"Sarah",emoji:"👱‍♀️",time:"5 hrs • Yaounde",text:"New here 👋 Looking for good friends and serious people only.",likes:18},
-{name:"Grace",emoji:"👩🏾",time:"Yesterday • Douala",text:"Beautiful day in Douala ☀️❤️",likes:41}
+{name:"Amina",photo:girls[0].photo,time:"2 hrs • Douala",text:"Hello everyone 😊 Who is in Douala this weekend? 🎉",likes:24},
+{name:"Sarah",photo:girls[1].photo,time:"5 hrs • Yaounde",text:"New here 👋 Looking for good friends and serious people only.",likes:18},
+{name:"Grace",photo:girls[2].photo,time:"Yesterday • Douala",text:"Beautiful day in Douala ☀️❤️",likes:41}
 ];
 function savePhoto(input,key){
 let file=input.files[0];if(!file)return;
@@ -95,54 +89,43 @@ img.onload=function(){
 let c=document.createElement('canvas');let s=Math.min(1,800/img.width);
 c.width=img.width*s;c.height=img.height*s;
 c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-localStorage.setItem(key,c.toDataURL('image/jpeg',0.8));
-drawAll();
+localStorage.setItem(key,c.toDataURL('image/jpeg',0.8));drawAll();
 };
 img.src=URL.createObjectURL(file);
 }
 function drawStories(){
-let p=localStorage.getItem('profilePhoto');
-let s=localStorage.getItem('statusPhoto');
+let p=localStorage.getItem('profilePhoto'),s=localStorage.getItem('statusPhoto');
 let html=`<div class="story" onclick="document.getElementById('statusFile').click()"><div class="circle">${s?`<img src="${s}">`:(p?`<img src="${p}">`:'👤')}<span class="plus">+</span></div>Add status</div>`;
-html+=girls.map((g,i)=>`<div class="story" onclick="openViewer(${i})"><div class="circle">${g.emoji}</div>${g.name}</div>`).join("");
+html+=girls.map((g,i)=>`<div class="story" onclick="openViewer(${i})"><div class="circle"><img src="${g.photo}"></div>${g.name}</div>`).join("");
 document.getElementById('stories').innerHTML=html;
 document.getElementById('myAvatar').innerHTML=p?`<img src="${p}">`:'👤';
 }
 let cur=0,timer;
-function openViewer(i){
-cur=i;document.getElementById('viewer').style.display='flex';showStatus();
-}
+function openViewer(i){cur=i;document.getElementById('viewer').style.display='flex';showStatus();}
 function showStatus(){
-clearInterval(timer);
-let g=girls[cur];
-document.getElementById('vname').innerText=g.emoji+' '+g.name;
+clearInterval(timer);let g=girls[cur];
+document.getElementById('vname').innerText=g.name+', '+g.age;
 let b=document.getElementById('vbody');
-b.style.background=g.color;b.innerHTML=g.emoji+'<br>'+g.status;
+b.style.backgroundImage=`url(${g.photo})`;b.innerHTML=g.status;
 document.getElementById('bars').innerHTML=girls.map((x,i)=>`<div class="bar"><div class="fill" id="fill${i}" style="width:${i<cur?100:0}%"></div></div>`).join("");
-let w=0;
-timer=setInterval(()=>{w+=2;let f=document.getElementById('fill'+cur);if(f)f.style.width=w+'%';if(w>=100)move(1);},100);
+let w=0;timer=setInterval(()=>{w+=2;let f=document.getElementById('fill'+cur);if(f)f.style.width=w+'%';if(w>=100)move(1);},100);
 }
-function move(d){
-cur+=d;
-if(cur<0)cur=0;
-if(cur>=girls.length){closeViewer();return;}
-showStatus();
-}
+function move(d){cur+=d;if(cur<0)cur=0;if(cur>=girls.length){closeViewer();return;}showStatus();}
 function closeViewer(){clearInterval(timer);document.getElementById('viewer').style.display='none';}
 function drawPeople(){
 let sent=JSON.parse(localStorage.getItem("friendRequests")||"[]");
-document.getElementById("people").innerHTML=girls.map(g=>`<div class="person"><div class="face">${g.emoji}</div><b>${g.name}, ${g.age}</b><div class="small">📍 ${g.city}</div><button class="${sent.includes(g.name)?'sent':''}" onclick="addFriend('${g.name}')">${sent.includes(g.name)?'Request sent':'➕ Add Friend'}</button><button style="background:#333" onclick="location.href='chat.html?name=${g.name}'">💬 Message</button></div>`).join("");
+document.getElementById("people").innerHTML=girls.map(g=>`<div class="person"><img src="${g.photo}"><br><b>${g.name}, ${g.age}</b><div class="small">📍 ${g.city}</div><button class="${sent.includes(g.name)?'sent':''}" onclick="addFriend('${g.name}')">${sent.includes(g.name)?'Request sent':'➕ Add Friend'}</button><button style="background:#333" onclick="location.href='chat.html?name=${g.name}'">💬 Message</button></div>`).join("");
 }
 function addFriend(n){let s=JSON.parse(localStorage.getItem("friendRequests")||"[]");if(!s.includes(n))s.push(n);localStorage.setItem("friendRequests",JSON.stringify(s));drawPeople();}
 function drawFeed(){
 let mine=JSON.parse(localStorage.getItem("myPosts")||"[]");
 let p=localStorage.getItem('profilePhoto');
-document.getElementById("feed").innerHTML=[...mine,...demoPosts].map(x=>`<div class="post"><div class="head"><div class="avatar">${x.mine&&p?`<img src="${p}">`:x.emoji}</div><div><b>${x.name}</b><div class="small">${x.time}</div></div></div><p class="text">${x.text}</p><div class="small">❤️ ${x.likes} likes</div><div class="actions"><span onclick="this.innerHTML='❤️ Liked'">🤍 Like</span><span>💬 Comment</span><span>↗ Share</span></div></div>`).join("");
+document.getElementById("feed").innerHTML=[...mine,...demoPosts].map(x=>`<div class="post"><div class="head"><div class="avatar">${x.mine&&p?`<img src="${p}">`:`<img src="${x.photo}">`}</div><div><b>${x.name}</b><div class="small">${x.time}</div></div></div><p class="text">${x.text}</p>${x.photo&&!x.mine?`<img class="postimg" src="${x.photo}">`:''}<div class="small">❤️ ${x.likes} likes</div><div class="actions"><span onclick="this.innerHTML='❤️ Liked'">🤍 Like</span><span>💬 Comment</span><span>↗ Share</span></div></div>`).join("");
 }
 function addPost(){
 let box=document.getElementById("postText");let t=box.value.trim();if(!t)return;
 let mine=JSON.parse(localStorage.getItem("myPosts")||"[]");
-mine.unshift({name:myName,emoji:"👤",mine:true,time:"Just now • Douala",text:t.replace(/</g,""),likes:0});
+mine.unshift({name:myName,mine:true,time:"Just now • Douala",text:t.replace(/</g,""),likes:0});
 localStorage.setItem("myPosts",JSON.stringify(mine));box.value="";drawFeed();
 }
 function drawAll(){drawStories();drawPeople();drawFeed();}
