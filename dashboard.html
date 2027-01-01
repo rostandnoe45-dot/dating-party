@@ -15,9 +15,14 @@ body{background:#000;color:#fff;font-family:Arial;margin:0;padding-bottom:75px}
 .circle{width:64px;height:64px;border-radius:50%;background:#333;border:3px solid #ff0066;display:flex;align-items:center;justify-content:center;font-size:32px;margin:auto;position:relative;overflow:hidden}
 .circle img,.avatar img{width:100%;height:100%;object-fit:cover}
 .plus{position:absolute;right:0;bottom:0;background:#ff0066;width:24px;height:24px;border-radius:50%;font-size:18px;line-height:24px;z-index:2}
-.create{background:#111;margin-top:10px;padding:14px 16px;display:flex;gap:10px;align-items:center}
-.create input{flex:1;background:#222;border:0;border-radius:25px;padding:13px;color:#fff;font-size:15px}
-.create button{background:#ff0066;color:#fff;border:0;border-radius:25px;padding:13px 18px;font-weight:bold}
+.create{background:#111;margin-top:10px;padding:14px 16px}
+.row{display:flex;gap:10px;align-items:center}
+.create input{flex:1;background:#222;border:0;border-radius:25px;padding:13px;color:#fff;font-size:15px;min-width:0}
+.create button{background:#ff0066;color:#fff;border:0;border-radius:25px;padding:13px 16px;font-weight:bold}
+.attach{display:flex;gap:8px;margin-top:12px}
+.attach button{flex:1;background:#222;padding:11px 5px;font-size:14px}
+#preview{margin-top:10px;color:#00e676;font-size:14px}
+#preview img,#preview video{width:100%;border-radius:12px}
 h3{padding:0 16px}
 .people{display:flex;gap:12px;overflow-x:auto;padding:0 16px}
 .person{background:#1a1a1a;border-radius:15px;padding:16px;text-align:center;min-width:135px}
@@ -33,33 +38,58 @@ h3{padding:0 16px}
 .actions{display:flex;justify-content:space-around;border-top:1px solid #333;padding-top:12px;color:#ccc;margin-top:12px}
 .nav{position:fixed;bottom:0;left:0;right:0;background:#111;padding:10px;display:flex;justify-content:space-around;z-index:5}
 .nav a{color:#fff;text-decoration:none;font-size:13px;text-align:center}
-#viewer{display:none;position:fixed;inset:0;background:#000;z-index:99;flex-direction:column}
+#viewer,#menu{display:none;position:fixed;inset:0;background:#000;z-index:99;flex-direction:column}
+#menu{background:rgba(0,0,0,.9);justify-content:flex-end;padding:20px}
+#menu button{width:100%;padding:17px;margin:6px 0;border:0;border-radius:14px;background:#222;color:#fff;font-size:17px;font-weight:bold}
 .bars{display:flex;gap:5px;padding:12px}
 .bar{flex:1;height:4px;background:#555;border-radius:4px;overflow:hidden}
 .fill{height:100%;width:0;background:#fff}
 .vhead{padding:0 16px;font-weight:bold;font-size:18px;display:flex;justify-content:space-between;z-index:2}
-#vbody{flex:1;display:flex;align-items:flex-end;justify-content:center;text-align:center;font-size:26px;font-weight:bold;padding:30px;background-size:cover;background-position:center;text-shadow:2px 2px 5px #000}
-.tapzone{position:absolute;top:80px;bottom:0;width:50%}
+#vbody{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;font-size:28px;font-weight:bold;padding:25px;background-size:cover;background-position:center;text-shadow:2px 2px 5px #000}
+#vbody img,#vbody video{max-width:100%;max-height:100%;border-radius:12px}
+.tapzone{position:absolute;top:90px;bottom:0;width:35%}
 </style>
 </head>
 <body>
 <div class="top"><div class="logo">🎉 Dating Party</div>
 <div class="icons"><a href="discover.html">🔍</a><a href="chat.html">💬</a></div></div>
 <div class="stories" id="stories"></div>
+
 <div class="create">
+<div class="row">
 <div class="avatar" id="myAvatar" onclick="document.getElementById('profileFile').click()">👤</div>
 <input id="postText" placeholder="What's on your mind?">
 <button onclick="addPost()">Post</button>
 </div>
-<input type="file" id="profileFile" accept="image/*" hidden onchange="savePhoto(this,'profilePhoto')">
-<input type="file" id="statusFile" accept="image/*" hidden onchange="savePhoto(this,'statusPhoto')">
+<div class="attach">
+<button onclick="document.getElementById('postFile').click()">🖼️ Photo/Video</button>
+<button id="postVoiceBtn" onclick="recordVoice('post')">🎤 Voice</button>
+</div>
+<div id="preview"></div>
+</div>
+
+<input type="file" id="profileFile" accept="image/*" hidden onchange="saveProfile(this)">
+<input type="file" id="statusFile" accept="image/*,video/*" hidden onchange="addStatusMedia(this)">
+<input type="file" id="postFile" accept="image/*,video/*" hidden onchange="attachPostMedia(this)">
+
 <h3>People you may know</h3>
 <div class="people" id="people"></div>
 <div id="feed"></div>
+
 <div class="nav">
 <a href="dashboard.html">🏠<br>Home</a><a href="discover.html">🔍<br>Discover</a>
 <a href="matches.html">❤️<br>Matches</a><a href="chat.html">💬<br>Messages</a>
 <a href="profile.html">👤<br>Profile</a></div>
+
+<div id="menu">
+<h3>Add to your status</h3>
+<button onclick="closeMenu();document.getElementById('statusFile').click()">🖼️ Photo / Video</button>
+<button onclick="addStatusText()">✍️ Text note</button>
+<button id="statusVoiceBtn" onclick="recordVoice('status')">🎤 Voice note</button>
+<button onclick="viewMyStatus()">👁️ View my status</button>
+<button onclick="closeMenu()" style="background:#ff0066">Cancel</button>
+</div>
+
 <div id="viewer">
 <div class="bars" id="bars"></div>
 <div class="vhead"><span id="vname"></span><span onclick="closeViewer()">✕</span></div>
@@ -67,9 +97,10 @@ h3{padding:0 16px}
 <div class="tapzone" style="left:0" onclick="move(-1)"></div>
 <div class="tapzone" style="right:0" onclick="move(1)"></div>
 </div>
+
 <script>
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}
-let myName=localStorage.getItem('name')||'Friend';
+let myName=localStorage.getItem('name')||'My Status';
 let girls=[
 {name:"Amina",age:22,city:"Douala",photo:"https://randomuser.me/api/portraits/women/68.jpg",status:"Hello Douala 😊🎉"},
 {name:"Sarah",age:24,city:"Yaounde",photo:"https://randomuser.me/api/portraits/women/44.jpg",status:"New here 👋❤️"},
@@ -82,51 +113,112 @@ let demoPosts=[
 {name:"Sarah",photo:girls[1].photo,time:"5 hrs • Yaounde",text:"New here 👋 Looking for good friends and serious people only.",likes:18},
 {name:"Grace",photo:girls[2].photo,time:"Yesterday • Douala",text:"Beautiful day in Douala ☀️❤️",likes:41}
 ];
-function savePhoto(input,key){
-let file=input.files[0];if(!file)return;
+let pending=null,recorder=null,chunks=[],recTarget=null;
+
+function myStatuses(){return JSON.parse(localStorage.getItem('myStatuses')||'[]');}
+function saveStatuses(s){try{localStorage.setItem('myStatuses',JSON.stringify(s));}catch(e){alert('File too big. Use shorter video.');}}
+function fileToData(file,cb){
+if(file.type.startsWith('image')){
 let img=new Image();
-img.onload=function(){
-let c=document.createElement('canvas');let s=Math.min(1,800/img.width);
-c.width=img.width*s;c.height=img.height*s;
-c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-localStorage.setItem(key,c.toDataURL('image/jpeg',0.8));drawAll();
-};
+img.onload=()=>{let c=document.createElement('canvas');let s=Math.min(1,800/img.width);c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.8));};
 img.src=URL.createObjectURL(file);
+}else{
+if(file.size>3000000){alert('Video too big for now. Choose video under 3MB / very short.');return;}
+let r=new FileReader();r.onload=()=>cb(r.result);r.readAsDataURL(file);
+}
+}
+function saveProfile(input){fileToData(input.files[0],d=>{localStorage.setItem('profilePhoto',d);drawAll();});}
+function addStatusMedia(input){
+let f=input.files[0];if(!f)return;
+fileToData(f,d=>{let s=myStatuses();s.push({type:f.type.startsWith('video')?'video':'photo',data:d});saveStatuses(s);drawAll();alert('Status added ✅ Tap My Status to view');});
+}
+function addStatusText(){
+closeMenu();let t=prompt('Write your status note:');if(!t)return;
+let s=myStatuses();s.push({type:'text',data:t});saveStatuses(s);drawAll();viewMyStatus();
+}
+async function recordVoice(target){
+let btn=document.getElementById(target=='status'?'statusVoiceBtn':'postVoiceBtn');
+if(recorder&&recorder.state=='recording'){recorder.stop();return;}
+try{
+let stream=await navigator.mediaDevices.getUserMedia({audio:true});
+recTarget=target;chunks=[];recorder=new MediaRecorder(stream);
+recorder.ondataavailable=e=>chunks.push(e.data);
+recorder.onstop=()=>{
+stream.getTracks().forEach(t=>t.stop());btn.innerText='🎤 Voice';
+let r=new FileReader();r.onload=()=>{
+if(recTarget=='status'){let s=myStatuses();s.push({type:'audio',data:r.result});saveStatuses(s);closeMenu();drawAll();viewMyStatus();}
+else{pending={type:'audio',data:r.result};showPreview();}
+};
+r.readAsDataURL(new Blob(chunks,{type:'audio/webm'}));
+};
+recorder.start();btn.innerText='⏹️ Tap to stop recording';
+}catch(e){alert('Allow microphone permission');}
+}
+function attachPostMedia(input){
+let f=input.files[0];if(!f)return;
+fileToData(f,d=>{pending={type:f.type.startsWith('video')?'video':'photo',data:d};showPreview();});
+}
+function showPreview(){
+let p=document.getElementById('preview');
+if(!pending){p.innerHTML='';return;}
+p.innerHTML=pending.type=='photo'?`<img src="${pending.data}">`:pending.type=='video'?`<video src="${pending.data}" controls></video>`:`🎤 Voice ready <audio src="${pending.data}" controls></audio>`;
 }
 function drawStories(){
-let p=localStorage.getItem('profilePhoto'),s=localStorage.getItem('statusPhoto');
-let html=`<div class="story" onclick="document.getElementById('statusFile').click()"><div class="circle">${s?`<img src="${s}">`:(p?`<img src="${p}">`:'👤')}<span class="plus">+</span></div>Add status</div>`;
-html+=girls.map((g,i)=>`<div class="story" onclick="openViewer(${i})"><div class="circle"><img src="${g.photo}"></div>${g.name}</div>`).join("");
+let p=localStorage.getItem('profilePhoto'),s=myStatuses();
+let last=s[s.length-1];
+let mine=last&&last.type=='photo'?`<img src="${last.data}">`:(p?`<img src="${p}">`:'👤');
+let html=`<div class="story" onclick="openMenu()"><div class="circle">${mine}<span class="plus">+</span></div>${s.length?'My Status':'Add status'}</div>`;
+html+=girls.map((g,i)=>`<div class="story" onclick="openViewer(${myStatuses().length+i})"><div class="circle"><img src="${g.photo}"></div>${g.name}</div>`).join("");
 document.getElementById('stories').innerHTML=html;
 document.getElementById('myAvatar').innerHTML=p?`<img src="${p}">`:'👤';
 }
+function openMenu(){document.getElementById('menu').style.display='flex';}
+function closeMenu(){document.getElementById('menu').style.display='none';}
+function allStatuses(){
+let mine=myStatuses().map(s=>({name:'My Status',...s}));
+let theirs=girls.map(g=>({name:g.name+', '+g.age,type:'photo',data:g.photo,text:g.status}));
+return [...mine,...theirs];
+}
 let cur=0,timer;
+function viewMyStatus(){closeMenu();if(!myStatuses().length){alert('No status yet. Add photo, text or voice first.');return;}openViewer(0);}
 function openViewer(i){cur=i;document.getElementById('viewer').style.display='flex';showStatus();}
 function showStatus(){
-clearInterval(timer);let g=girls[cur];
-document.getElementById('vname').innerText=g.name+', '+g.age;
-let b=document.getElementById('vbody');
-b.style.backgroundImage=`url(${g.photo})`;b.innerHTML=g.status;
-document.getElementById('bars').innerHTML=girls.map((x,i)=>`<div class="bar"><div class="fill" id="fill${i}" style="width:${i<cur?100:0}%"></div></div>`).join("");
+clearInterval(timer);let all=allStatuses(),g=all[cur];
+document.getElementById('vname').innerText=g.name;
+let b=document.getElementById('vbody');b.style.backgroundImage='none';b.style.background='#111';
+if(g.type=='photo'){b.style.backgroundImage=`url(${g.data})`;b.innerHTML=g.text||'';}
+else if(g.type=='video')b.innerHTML=`<video src="${g.data}" autoplay controls style="width:100%"></video>`;
+else if(g.type=='audio')b.innerHTML=`🎤<br>Voice note<br><audio src="${g.data}" autoplay controls></audio>`;
+else{b.style.background='#ff0066';b.innerHTML=g.data;}
+document.getElementById('bars').innerHTML=all.map((x,i)=>`<div class="bar"><div class="fill" id="fill${i}" style="width:${i<cur?100:0}%"></div></div>`).join("");
 let w=0;timer=setInterval(()=>{w+=2;let f=document.getElementById('fill'+cur);if(f)f.style.width=w+'%';if(w>=100)move(1);},100);
 }
-function move(d){cur+=d;if(cur<0)cur=0;if(cur>=girls.length){closeViewer();return;}showStatus();}
+function move(d){cur+=d;if(cur<0)cur=0;if(cur>=allStatuses().length){closeViewer();return;}showStatus();}
 function closeViewer(){clearInterval(timer);document.getElementById('viewer').style.display='none';}
 function drawPeople(){
 let sent=JSON.parse(localStorage.getItem("friendRequests")||"[]");
 document.getElementById("people").innerHTML=girls.map(g=>`<div class="person"><img src="${g.photo}"><br><b>${g.name}, ${g.age}</b><div class="small">📍 ${g.city}</div><button class="${sent.includes(g.name)?'sent':''}" onclick="addFriend('${g.name}')">${sent.includes(g.name)?'Request sent':'➕ Add Friend'}</button><button style="background:#333" onclick="location.href='chat.html?name=${g.name}'">💬 Message</button></div>`).join("");
 }
 function addFriend(n){let s=JSON.parse(localStorage.getItem("friendRequests")||"[]");if(!s.includes(n))s.push(n);localStorage.setItem("friendRequests",JSON.stringify(s));drawPeople();}
+function mediaHtml(x){
+if(x.mediaType=='photo')return `<img class="postimg" src="${x.media}">`;
+if(x.mediaType=='video')return `<video class="postimg" src="${x.media}" controls></video>`;
+if(x.mediaType=='audio')return `<br>🎤 <audio src="${x.media}" controls></audio>`;
+if(x.photo&&!x.mine)return `<img class="postimg" src="${x.photo}">`;
+return '';
+}
 function drawFeed(){
 let mine=JSON.parse(localStorage.getItem("myPosts")||"[]");
 let p=localStorage.getItem('profilePhoto');
-document.getElementById("feed").innerHTML=[...mine,...demoPosts].map(x=>`<div class="post"><div class="head"><div class="avatar">${x.mine&&p?`<img src="${p}">`:`<img src="${x.photo}">`}</div><div><b>${x.name}</b><div class="small">${x.time}</div></div></div><p class="text">${x.text}</p>${x.photo&&!x.mine?`<img class="postimg" src="${x.photo}">`:''}<div class="small">❤️ ${x.likes} likes</div><div class="actions"><span onclick="this.innerHTML='❤️ Liked'">🤍 Like</span><span>💬 Comment</span><span>↗ Share</span></div></div>`).join("");
+document.getElementById("feed").innerHTML=[...mine,...demoPosts].map(x=>`<div class="post"><div class="head"><div class="avatar">${x.mine&&p?`<img src="${p}">`:`<img src="${x.photo}">`}</div><div><b>${x.name}</b><div class="small">${x.time}</div></div></div><p class="text">${x.text||''}</p>${mediaHtml(x)}<div class="small">❤️ ${x.likes} likes</div><div class="actions"><span onclick="this.innerHTML='❤️ Liked'">🤍 Like</span><span>💬 Comment</span><span>↗ Share</span></div></div>`).join("");
 }
 function addPost(){
-let box=document.getElementById("postText");let t=box.value.trim();if(!t)return;
+let box=document.getElementById("postText");let t=box.value.trim();
+if(!t&&!pending){alert('Write something or add photo/video/voice');return;}
 let mine=JSON.parse(localStorage.getItem("myPosts")||"[]");
-mine.unshift({name:myName,mine:true,time:"Just now • Douala",text:t.replace(/</g,""),likes:0});
-localStorage.setItem("myPosts",JSON.stringify(mine));box.value="";drawFeed();
+mine.unshift({name:myName=='My Status'?'Friend':myName,mine:true,time:"Just now • Douala",text:t.replace(/</g,""),likes:0,mediaType:pending?pending.type:null,media:pending?pending.data:null});
+try{localStorage.setItem("myPosts",JSON.stringify(mine));}catch(e){alert('File too big. Use shorter video.');return;}
+box.value="";pending=null;showPreview();drawFeed();
 }
 function drawAll(){drawStories();drawPeople();drawFeed();}
 drawAll();
