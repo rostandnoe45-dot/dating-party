@@ -1,25 +1,43 @@
 <!DOCTYPE html>
 <html>
 <head>
-	<title>Sign in</title>
-	<style>
-	.box{color:white;background:#222;}a{color:cryan;}
-		body{background:black;font-family:Arial;}.box{background:black;padding:30px;border-radius:15px;width:300px;margin:100px auto;text-align:center;}
-		input{width:100%padding:12px;box-box;}
-		button{width:100%;padding:12px;background:#00ff00;color:green;border:none;}
-		 box{background:#222;}input{width:100%;}button{color:black;font-weigth:bold;}a{color:cyan;}
-	</style>>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in - Dating Party</title>
+<style>
+body{background:#000;font-family:Arial;color:#fff;margin:0}
+.box{background:#222;padding:30px;border-radius:15px;width:90%;max-width:340px;margin:80px auto;text-align:center;box-sizing:border-box}
+input{width:100%;padding:12px;margin:6px 0;border-radius:8px;border:none;box-sizing:border-box}
+button{width:100%;padding:12px;background:#00ff00;color:#000;border:none;border-radius:8px;font-weight:bold;margin-top:10px;cursor:pointer}
+.google{background:#fff}
+a{color:cyan}
+#msg{color:#ff6666;font-size:14px}
+</style>
 </head>
 <body>
-	<div class="box"> 
+<div class="box">
 <h2>Sign in</h2>
-<p> Welcome back to DP Dating party</p>
-<input type="email" placeholder="Email">
-<br><br>
-<input type="password" placeholder="Password">
-<br><br>
-<a href="discover.html"><button>Sign in</button></a>
-<p>No account?<a href="register.html">Create an Account</a></p>
+<p>Welcome back to DP Dating Party 🎉</p>
+<input type="email" placeholder="Email" id="email">
+<input type="password" placeholder="Password" id="password">
+<button onclick="login()">Sign in</button>
+<button class="google" onclick="googleLogin()">Continue with Google</button>
+<p><a href="#" onclick="forgot();return false;">Forgot password?</a></p>
+<p id="msg"></p>
+<p>No account? <a href="register.html">Create an Account</a></p>
 </div>
-</body>
-</html>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase.js"></script>
+<script>
+async function login(){
+  const msg=document.getElementById('msg');
+  try{
+    msg.style.color="#00ff00"; msg.textContent="Signing in...";
+    await auth.signInWithEmailAndPassword(
+      document.getElementById('email').value.trim(),
+      document.getElementById('password').value
+    );
+    location.href='dashboard.html';
+  }catch
