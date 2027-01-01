@@ -41,3 +41,29 @@ async function login(){
     );
     location.href='dashboard.html';
   }catch
+(e){ msg.style.color="#ff6666"; msg.textContent="Wrong email or password"; }
+}
+async function googleLogin(){
+  const msg=document.getElementById('msg');
+  try{
+    const provider=new firebase.auth.GoogleAuthProvider();
+    const cred=await auth.signInWithPopup(provider);
+    const ref=db.collection('users').doc(cred.user.uid);
+    const doc=await ref.get();
+    if(!doc.exists){
+      await ref.set({name:cred.user.displayName||"",email:cred.user.email,photo:cred.user.photoURL||"",createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+    }
+    location.href='dashboard.html';
+  }catch(e){ msg.textContent=e.message; }
+}
+async function forgot(){
+  const email=document.getElementById('email').value.trim();
+  const msg=document.getElementById('msg');
+  if(!email){ msg.textContent="Type your email first"; return; }
+  try{ await auth.sendPasswordResetEmail(email); msg.style.color="#00ff00"; msg.textContent="Reset link sent to your email"; }
+  catch(e){ msg.textContent=e.message; }
+}
+auth.onAuthStateChanged(user=>{ if(user) location.href='dashboard.html'; });
+</script>
+</body>
+</html>
