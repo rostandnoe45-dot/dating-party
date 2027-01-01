@@ -1,0 +1,16 @@
+{
+  "name": "Dating Party",
+  "short_name": "Dating Party",
+  "start_url": "dashboard.html",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#ff0066",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/833/833472.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
