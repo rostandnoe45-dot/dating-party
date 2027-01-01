@@ -2,6 +2,8 @@
 <html>
 <head>
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#ff0066">
 <title>Dating Party</title>
 <style>
 body{background:#000;color:#fff;font-family:Arial;margin:0;padding-bottom:75px}
@@ -33,25 +35,19 @@ h3{padding:0 16px}
 </style>
 </head>
 <body>
-
 <div class="top">
 <div class="logo">🎉 Dating Party</div>
 <div class="icons"><a href="discover.html">🔍</a><a href="chat.html">💬</a></div>
 </div>
-
 <div class="stories" id="stories"></div>
-
 <div class="create">
 <div class="avatar">👤</div>
 <input id="postText" placeholder="What's on your mind?">
 <button onclick="addPost()">Post</button>
 </div>
-
 <h3>People you may know</h3>
 <div class="people" id="people"></div>
-
 <div id="feed"></div>
-
 <div class="nav">
 <a href="dashboard.html">🏠<br>Home</a>
 <a href="discover.html">🔍<br>Discover</a>
@@ -59,8 +55,8 @@ h3{padding:0 16px}
 <a href="chat.html">💬<br>Messages</a>
 <a href="profile.html">👤<br>Profile</a>
 </div>
-
 <script>
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}
 let name=localStorage.getItem('name')||localStorage.getItem('username')||'Friend';
 let girls=[
 {name:"Amina",age:22,emoji:"👩",city:"Douala"},
@@ -74,53 +70,31 @@ let demoPosts=[
 {name:"Sarah",emoji:"👱‍♀️",time:"5 hrs • Yaounde",text:"New here 👋 Looking for good friends and serious people only.",likes:18},
 {name:"Grace",emoji:"👩🏾",time:"Yesterday • Douala",text:"Beautiful day in Douala ☀️❤️",likes:41}
 ];
-
 function drawStories(){
 let my=localStorage.getItem("myStatus")||"";
 let html=`<div class="story" onclick="addStatus()"><div class="circle">👤<span class="plus">+</span></div>Add status${my?'<br><span class="small">'+my+'</span>':''}</div>`;
 html+=girls.map(g=>`<div class="story" onclick="location.href='chat.html?name=${g.name}'"><div class="circle">${g.emoji}</div>${g.name}</div>`).join("");
 document.getElementById("stories").innerHTML=html;
 }
-function addStatus(){
-let s=prompt("Write your status:");
-if(s){localStorage.setItem("myStatus",s);drawStories();}
-}
+function addStatus(){let s=prompt("Write your status:");if(s){localStorage.setItem("myStatus",s);drawStories();}}
 function drawPeople(){
 let sent=JSON.parse(localStorage.getItem("friendRequests")||"[]");
-document.getElementById("people").innerHTML=girls.map(g=>`
-<div class="person"><div class="face">${g.emoji}</div>
-<b>${g.name}, ${g.age}</b><div class="small">📍 ${g.city}</div>
-<button class="${sent.includes(g.name)?'sent':''}" onclick="addFriend('${g.name}')">${sent.includes(g.name)?'Request sent':'➕ Add Friend'}</button>
-<button style="background:#333" onclick="location.href='chat.html?name=${g.name}'">💬 Message</button>
-</div>`).join("");
+document.getElementById("people").innerHTML=girls.map(g=>`<div class="person"><div class="face">${g.emoji}</div><b>${g.name}, ${g.age}</b><div class="small">📍 ${g.city}</div><button class="${sent.includes(g.name)?'sent':''}" onclick="addFriend('${g.name}')">${sent.includes(g.name)?'Request sent':'➕ Add Friend'}</button><button style="background:#333" onclick="location.href='chat.html?name=${g.name}'">💬 Message</button></div>`).join("");
 }
-function addFriend(n){
-let sent=JSON.parse(localStorage.getItem("friendRequests")||"[]");
-if(!sent.includes(n))sent.push(n);
-localStorage.setItem("friendRequests",JSON.stringify(sent));
-drawPeople();
-}
+function addFriend(n){let sent=JSON.parse(localStorage.getItem("friendRequests")||"[]");if(!sent.includes(n))sent.push(n);localStorage.setItem("friendRequests",JSON.stringify(sent));drawPeople();}
 function drawFeed(){
 let mine=JSON.parse(localStorage.getItem("myPosts")||"[]");
 let all=[...mine,...demoPosts];
-document.getElementById("feed").innerHTML=all.map((p,i)=>`
-<div class="post">
-<div class="head"><div class="avatar">${p.emoji}</div><div><b>${p.name}</b><div class="small">${p.time}</div></div></div>
-<p class="text">${p.text}</p>
-<div class="small">❤️ ${p.likes} likes</div>
-<div class="actions"><span onclick="like(this)">🤍 Like</span><span onclick="alert('Comments coming next')">💬 Comment</span><span>↗ Share</span></div>
-</div>`).join("");
+document.getElementById("feed").innerHTML=all.map(p=>`<div class="post"><div class="head"><div class="avatar">${p.emoji}</div><div><b>${p.name}</b><div class="small">${p.time}</div></div></div><p class="text">${p.text}</p><div class="small">❤️ ${p.likes} likes</div><div class="actions"><span onclick="like(this)">🤍 Like</span><span onclick="alert('Comments coming next')">💬 Comment</span><span>↗ Share</span></div></div>`).join("");
 }
 function addPost(){
-let box=document.getElementById("postText");
-let t=box.value.trim(); if(!t)return;
+let box=document.getElementById("postText");let t=box.value.trim();if(!t)return;
 let mine=JSON.parse(localStorage.getItem("myPosts")||"[]");
 mine.unshift({name:name,emoji:"👤",time:"Just now • Douala",text:t.replace(/</g,""),likes:0});
-localStorage.setItem("myPosts",JSON.stringify(mine));
-box.value=""; drawFeed();
+localStorage.setItem("myPosts",JSON.stringify(mine));box.value="";drawFeed();
 }
 function like(el){el.innerHTML=el.innerHTML.includes("🤍")?"❤️ Liked":"🤍 Like";}
-drawStories(); drawPeople(); drawFeed();
+drawStories();drawPeople();drawFeed();
 </script>
 </body>
 </html>
