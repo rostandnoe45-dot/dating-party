@@ -1,119 +1,65 @@
+html
 <!DOCTYPE html>
-<html><head><meta charset="UTF-8">
+<html>
+<head>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Dating Party</title>
+<title>Profile</title>
 <style>
-*{box-sizing:border-box;font-family:Arial}body{margin:0;background:black;color:white}
-.top{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;justify-content:center;gap:28px;padding:18px;font-size:19px;font-weight:bold;text-shadow:0 1px 5px #000}
-.top span{opacity:.75}.top .active{opacity:1;border-bottom:3px solid white;padding-bottom:5px}
-#feed{height:100vh;overflow-y:auto;scroll-snap-type:y mandatory;padding-bottom:62px}
-.slide{height:100vh;scroll-snap-align:start;position:relative;background:linear-gradient(160deg,#00bfa6,#ff2e63);background-size:cover;background-position:center}
-.slide:before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 45%,#000c)}
-.info{position:absolute;left:16px;right:95px;bottom:82px;z-index:2;text-shadow:0 1px 5px #000}
-.info h2{margin:0 0 8px;font-size:25px}.info p{margin:5px 0;font-size:17px}
-.actions{position:absolute;right:14px;bottom:95px;z-index:2;display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center;font-weight:bold}
-.actions button{width:58px;height:58px;border-radius:50%;border:0;background:#0006;color:white;font-size:30px}
-.actions .liked{color:#ff2e63}.small{font-size:13px;margin-top:-12px}
-.avatar{width:56px;height:56px;border-radius:50%;border:2px solid white;background:#dfe5e7;display:flex;align-items:center;justify-content:center;font-size:30px;overflow:hidden}
-.avatar img{width:100%;height:100%;object-fit:cover}
-.plus{background:#ff2e63!important;width:24px!important;height:24px!important;font-size:18px!important;margin-top:-16px}
-nav{position:fixed;bottom:0;left:0;right:0;z-index:6;background:black;display:flex;justify-content:space-around;padding:9px 0;border-top:1px solid #333}
-nav a{color:white;text-decoration:none;text-align:center;font-size:12px}
-nav .active{color:#53bdeb;font-weight:bold}
-</style></head><body>
-
-<div class="top"><span>Following</span><span class="active">For You</span></div>
-<div id="feed"><div class="slide"><div class="info"><h2>Loading...</h2></div></div></div>
-
-<nav>
-<a class="active" href="index.html">🏠<br>Home</a>
-<a href="discover.html">🔍<br>Discover</a>
-<a href="matches.html">❤️<br>Matches</a>
-<a href="chat.html">💬<br>Messages</a>
-<a href="profile.html">👤<br>Profile</a>
-</nav>
-
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="firebase.js"></script>
+body{background:black;color:white;font-family:Arial;text-align:center;margin:0;padding:20px;}
+h2{color:#ff0066;}
+#photo{width:180px;height:180px;border-radius:50%;object-fit:cover;background:#222;border:4px solid #ff0066;}
+#video{width:90%;max-width:350px;border-radius:20px;border:3px solid #ff0066;display:none;}
+button{display:block;width:90%;max-width:350px;padding:16px;margin:12px auto;border:0;border-radius:12px;font-size:18px;font-weight:bold;background:#222;color:white;}
+.pink{background:#ff0066;}
+input{width:85%;max-width:330px;padding:14px;margin:8px;border:0;border-radius:12px;font-size:16px;}
+</style>
+</head>
+<body>
+<h2>👤 My Profile</h2>
+<img id="photo" src="">
+<video id="video" autoplay playsinline></video>
+<canvas id="canvas" hidden></canvas>
+<button class="pink" onclick="startCam()">📸 Open Camera LIVE</button>
+<button id="snap" class="pink" onclick="take()" style="display:none">🔴 Take Photo</button>
+<button onclick="document.getElementById('gal').click()">🖼️ Gallery</button>
+<input type="file" id="gal" accept="image/*" hidden>
+<input id="name" placeholder="Your name">
+<button class="pink" onclick="save()">💾 Save Profile</button>
 <script>
-let me=null,users=[];
-const $=id=>document.getElementById(id);
-const esc=s=>String(s||'').replace(/</g,'&lt;').replace(/"/g,'&quot;');
-const photoOf=p=>p.photo||p.photoURL||p.profilePic||p.image||p.avatar||'';
-
-auth.onAuthStateChanged(async user=>{
- me=user;
- try{
-  let snap=await db.collection('users').get();
-  users=snap.docs.filter(d=>!me||d.id!==me.uid)
-   .map(d=>({uid:d.id,...d.data()}));
-  if(!users.length)users=[{uid:'demo',name:'amina_22',age:22,city:'Douala',
-   bio:'Love music and weekend vibes 🎉 Who is in Douala?',photo:''}];
-  draw();
- }catch(e){alert(e.message);}
-});
-
-function draw(){
- $('feed').innerHTML=users.map((p,i)=>`
- <section class="slide" ${photoOf(p)?`style="background-image:url('${esc(photoOf(p))}')"`:''}>
-  <div class="info">
-   <h2>@${esc((p.name||'user').replace(/\s/g,'_').toLowerCase())}${p.age?', '+p.age:''} ${p.city?'• '+esc(p.city):''}</h2>
-   <p>${esc(p.bio||'Love music and weekend vibes 🎉')}</p>
-   <p><b>#douala #party #datingparty</b></p>
-  </div>
-  <div class="actions">
-   <div class="avatar" onclick="openProfile(${i})">${photoOf(p)?`<img src="${esc(photoOf(p))}">`:'👤'}</div>
-   <button class="plus" id="follow${i}" onclick="follow(${i})">+</button>
-   <button id="like${i}" onclick="like(${i})">🤍</button>
-   <div class="small" id="likeCount${i}">${p.likes||0}</div>
-   <button onclick="message(${i})">💬</button><div class="small">Chat</div>
-   <button onclick="share(${i})">↗️</button><div class="small">Share</div>
-  </div>
- </section>`).join('');
+let stream;
+async function startCam(){
+try{
+stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});
+let v=document.getElementById('video');
+v.srcObject=stream;v.style.display='block';
+document.getElementById('snap').style.display='block';
+}catch(e){alert('Camera blocked ❌ Open in Chrome + Allow camera');}
 }
-function needLogin(){if(!me){alert('Login first');location.href='profile.html';return true;}return false;}
-function openProfile(i){
- if(users[i].uid==='demo')return alert('Demo user');
- location.href='profile.html?uid='+users[i].uid;
+function take(){
+let v=document.getElementById('video');
+let c=document.getElementById('canvas');
+c.width=v.videoWidth;c.height=v.videoHeight;
+c.getContext('2d').drawImage(v,0,0);
+let pic=c.toDataURL('image/jpeg');
+document.getElementById('photo').src=pic;
+localStorage.setItem('photo',pic);
+stream.getTracks().forEach(t=>t.stop());
+v.style.display='none';
+document.getElementById('snap').style.display='none';
+alert('Photo taken ✅');
 }
-function message(i){
- if(needLogin())return;
- if(users[i].uid==='demo')return alert('Demo user, add real users first');
- location.href='chat.html?uid='+users[i].uid;
+document.getElementById('gal').onchange=function(){
+let f=this.files[0];if(!f)return;
+let r=new FileReader();
+r.onload=function(){document.getElementById('photo').src=r.result;localStorage.setItem('photo',r.result);};
+r.readAsDataURL(f);
+};
+function save(){
+localStorage.setItem('name',document.getElementById('name').value);
+alert('Saved ✅');
 }
-async function like(i){
- if(needLogin())return;
- let btn=$('like'+i),liked=btn.classList.toggle('liked');
- btn.textContent=liked?'❤️':'🤍';
- let count=$('likeCount'+i);
- count.textContent=+count.textContent+(liked?1:-1);
- if(users[i].uid==='demo')return;
- try{
-  await db.collection('likes').doc(me.uid+'_'+users[i].uid)
-   .set({from:me.uid,to:users[i].uid,liked,
-   createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-  await db.collection('users').doc(users[i].uid).update({
-   likes:firebase.firestore.FieldValue.increment(liked?1:-1)});
- }catch(e){alert(e.message);}
-}
-async function follow(i){
- if(needLogin())return;
- let btn=$('follow'+i),on=btn.textContent==='+';
- btn.textContent=on?'✓':'+';
- alert(on?'Following '+users[i].name:'Unfollowed '+users[i].name);
- if(users[i].uid==='demo')return;
- try{await db.collection('follows').doc(me.uid+'_'+users[i].uid)
-  .set({from:me.uid,to:users[i].uid,following:on});}catch(e){alert(e.message);}
-}
-async function share(i){
- let data={title:'Dating Party',
-  text:'Meet '+users[i].name+' on Dating Party',
-  url:location.origin+'/profile.html?uid='+users[i].uid};
- try{
-  if(navigator.share)await navigator.share(data);
-  else{await navigator.clipboard.writeText(data.url);alert('Link copied ✅');}
- }catch(e){}
-}
-</script></body></html>
+let p=localStorage.getItem('photo');
+if(p)document.getElementById('photo').src=p;
+</script>
+</body>
+</html>
