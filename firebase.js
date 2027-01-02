@@ -1,4 +1,4 @@
-  const firebaseConfig = {
+const firebaseConfig = {
   apiKey: "AIzaSyAbCCsiecxq3ZhPm9XHEz5YC86fAdqWRc0",
   authDomain: "dating-party-a2138.firebaseapp.com",
   projectId: "dating-party-a2138",
@@ -11,8 +11,13 @@ firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const db = firebase.firestore();
 
-// Compress photo small so it fits in Firestore (free, no Storage)
-function compressImage(file, maxSize = 800) {
+// CACHE: save data on phone, don't download again every time
+db.enablePersistence({ synchronizeTabs: true }).catch(function(err){
+  console.log("Cache:", err.code);
+});
+
+// Compress photo SMALLER to save data
+function compressImage(file, maxSize = 700) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = e => {
@@ -24,7 +29,7 @@ function compressImage(file, maxSize = 800) {
         if (h >= w && h > maxSize) { w = w * maxSize / h; h = maxSize; }
         canvas.width = w; canvas.height = h;
         canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-        resolve(canvas.toDataURL('image/jpeg', 0.7));
+        resolve(canvas.toDataURL('image/jpeg', 0.6)); // 0.6 = smaller
       };
       img.onerror = reject;
       img.src = e.target.result;
