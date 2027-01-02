@@ -1,212 +1,119 @@
 <!DOCTYPE html>
-<html>
-<head>
+<html><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#ff0066">
-<title>Discover</title>
+<title>Dating Party</title>
 <style>
-*{box-sizing:border-box}
-body{background:#000;color:#fff;font-family:Arial;margin:0;padding-bottom:75px;overflow-x:hidden}
-.top{padding:14px 16px 8px;display:flex;justify-content:space-between;align-items:center}
-.logo{color:#ff0066;font-size:26px;font-weight:bold}
-.top a{color:#fff;text-decoration:none;font-size:24px}
-.chips{display:flex;gap:8px;padding:6px 12px 12px;overflow-x:auto}
-.chip{background:#222;border:1px solid #444;color:#fff;padding:8px 16px;border-radius:20px;font-size:14px;white-space:nowrap;cursor:pointer}
-.chip.active{background:#ff0066;border-color:#ff0066;font-weight:bold}
-.wrap{padding:0 12px}
-#card{position:relative;height:calc(100vh - 285px);min-height:440px;border-radius:22px;overflow:hidden;background:#222;touch-action:none;box-shadow:0 10px 30px rgba(0,0,0,.6)}
-#card img{width:100%;height:100%;object-fit:cover;pointer-events:none}
-.bars{position:absolute;top:10px;left:10px;right:10px;display:flex;gap:5px;z-index:3}
-.bar{flex:1;height:4px;background:rgba(255,255,255,.45);border-radius:4px}
-.bar.on{background:#fff}
-.shade{position:absolute;left:0;right:0;bottom:0;height:55%;background:linear-gradient(transparent,rgba(0,0,0,.92));pointer-events:none}
-.info{position:absolute;left:18px;right:70px;bottom:18px;pointer-events:none}
-.name{font-size:34px;font-weight:bold}
-.name span{font-weight:normal}
-.verified{color:#29b6f6;font-size:24px}
-.activeNow{color:#00e676;font-size:15px;font-weight:bold;margin-top:4px}
-.meta{font-size:16px;margin-top:4px}
-.bio{font-size:16px;margin-top:8px;line-height:1.4}
-.tags{margin-top:10px}
-.tag{display:inline-block;background:rgba(255,255,255,.22);padding:7px 12px;border-radius:20px;margin:3px;font-size:14px}
-#infoBtn{position:absolute;right:16px;bottom:22px;width:42px;height:42px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:22px;z-index:4}
-.stamp{position:absolute;top:34px;font-size:34px;font-weight:bold;border:4px solid;padding:4px 14px;border-radius:10px;opacity:0;transform:rotate(-14deg);z-index:3}
-#likeStamp{left:20px;color:#00e676;border-color:#00e676}
-#passStamp{right:20px;color:#ff1744;border-color:#ff1744;transform:rotate(14deg)}
-.actions{display:flex;justify-content:center;align-items:center;gap:16px;padding:18px 0 6px}
-.btn{border:0;border-radius:50%;background:#1a1a1a;color:#fff;box-shadow:0 4px 15px rgba(0,0,0,.5)}
-.smallBtn{width:52px;height:52px;font-size:24px}
-.bigBtn{width:68px;height:68px;font-size:32px}
-#passBtn{color:#ff1744}#likeBtn{color:#00e676}#superBtn{color:#29b6f6}#undoBtn{color:#ffca28}
-#empty{display:none;text-align:center;padding:90px 25px}
-#empty button{background:#ff0066;color:#fff;border:0;border-radius:25px;padding:15px 28px;font-size:17px;font-weight:bold}
-#match{display:none;position:fixed;inset:0;background:rgba(0,0,0,.94);z-index:99;text-align:center;padding:70px 25px}
-#match h1{color:#ff0066;font-size:44px;font-style:italic}
-#match img{width:150px;height:150px;border-radius:50%;object-fit:cover;border:4px solid #ff0066}
-#match button{width:100%;padding:16px;border:0;border-radius:30px;font-size:17px;font-weight:bold;margin-top:14px}
-.nav{position:fixed;bottom:0;left:0;right:0;background:#111;padding:10px;display:flex;justify-content:space-around;z-index:5}
-.nav a{color:#fff;text-decoration:none;font-size:13px;text-align:center}
-</style>
-</head>
-<body>
-<div class="top"><div class="logo">🎉 dating party</div><a href="chat.html">💬</a></div>
+*{box-sizing:border-box;font-family:Arial}body{margin:0;background:black;color:white}
+.top{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;justify-content:center;gap:28px;padding:18px;font-size:19px;font-weight:bold;text-shadow:0 1px 5px #000}
+.top span{opacity:.75}.top .active{opacity:1;border-bottom:3px solid white;padding-bottom:5px}
+#feed{height:100vh;overflow-y:auto;scroll-snap-type:y mandatory;padding-bottom:62px}
+.slide{height:100vh;scroll-snap-align:start;position:relative;background:linear-gradient(160deg,#00bfa6,#ff2e63);background-size:cover;background-position:center}
+.slide:before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 45%,#000c)}
+.info{position:absolute;left:16px;right:95px;bottom:82px;z-index:2;text-shadow:0 1px 5px #000}
+.info h2{margin:0 0 8px;font-size:25px}.info p{margin:5px 0;font-size:17px}
+.actions{position:absolute;right:14px;bottom:95px;z-index:2;display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center;font-weight:bold}
+.actions button{width:58px;height:58px;border-radius:50%;border:0;background:#0006;color:white;font-size:30px}
+.actions .liked{color:#ff2e63}.small{font-size:13px;margin-top:-12px}
+.avatar{width:56px;height:56px;border-radius:50%;border:2px solid white;background:#dfe5e7;display:flex;align-items:center;justify-content:center;font-size:30px;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.plus{background:#ff2e63!important;width:24px!important;height:24px!important;font-size:18px!important;margin-top:-16px}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:6;background:black;display:flex;justify-content:space-around;padding:9px 0;border-top:1px solid #333}
+nav a{color:white;text-decoration:none;text-align:center;font-size:12px}
+nav .active{color:#53bdeb;font-weight:bold}
+</style></head><body>
 
-<div class="chips">
-<button class="chip active" onclick="setFilter(this,'all')">All</button>
-<button class="chip" onclick="setFilter(this,'near')">📍 Nearby</button>
-<button class="chip" onclick="setFilter(this,'online')">🟢 Online</button>
-<button class="chip" onclick="setFilter(this,'new')">✨ New</button>
-</div>
+<div class="top"><span>Following</span><span class="active">For You</span></div>
+<div id="feed"><div class="slide"><div class="info"><h2>Loading...</h2></div></div></div>
 
-<div class="wrap">
-<div id="card">
-<img id="photo">
-<div class="bars" id="bars"></div>
-<div class="shade"></div>
-<div class="stamp" id="likeStamp">LIKE</div>
-<div class="stamp" id="passStamp">NOPE</div>
-<div class="info">
-<div class="name" id="name"></div>
-<div class="activeNow" id="activeNow"></div>
-<div class="meta" id="meta"></div>
-<div class="bio" id="bio"></div>
-<div class="tags" id="tags"></div>
-</div>
-<button id="infoBtn" onclick="event.stopPropagation();moreInfo()">ℹ️</button>
-</div>
+<nav>
+<a class="active" href="index.html">🏠<br>Home</a>
+<a href="discover.html">🔍<br>Discover</a>
+<a href="matches.html">❤️<br>Matches</a>
+<a href="chat.html">💬<br>Messages</a>
+<a href="profile.html">👤<br>Profile</a>
+</nav>
 
-<div id="empty">
-<div style="font-size:70px">🔍</div>
-<h2>No more people</h2>
-<p style="color:#aaa">Try another filter</p>
-<button onclick="restart()">See again</button>
-</div>
-
-<div class="actions" id="actions">
-<button class="btn smallBtn" id="undoBtn" onclick="undo()">↩</button>
-<button class="btn bigBtn" id="passBtn" onclick="decide(false)">✕</button>
-<button class="btn smallBtn" id="superBtn" onclick="decide(true,true)">⭐</button>
-<button class="btn bigBtn" id="likeBtn" onclick="decide(true)">❤️</button>
-</div>
-</div>
-
-<div id="match">
-<h1>It's a Match!</h1><p id="matchText"></p><img id="matchPhoto">
-<button style="background:#ff0066;color:#fff" id="matchChat">💬 Send message</button>
-<button style="background:#333;color:#fff" onclick="closeMatch()">Keep swiping</button>
-</div>
-
-<div class="nav">
-<a href="dashboard.html">🏠<br>Home</a><a href="discover.html">🔍<br>Discover</a>
-<a href="matches.html">❤️<br>Matches</a><a href="chat.html">💬<br>Messages</a>
-<a href="profile.html">👤<br>Profile</a></div>
-
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase.js"></script>
 <script>
-var allGirls=[
-{name:"Amina",age:22,city:"Douala",km:2,online:true,isNew:false,bio:"Love music, good food and weekend vibes 🎉",tags:["Music","Travel","Cooking"],photos:["https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=900&auto=format&fit=crop","https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?w=900&auto=format&fit=crop"]},
-{name:"Sarah",age:24,city:"Yaounde",km:5,online:true,isNew:true,bio:"New here 👋 Serious people only please",tags:["Movies","Dance","Fashion"],photos:["https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=900&auto=format&fit=crop","https://images.unsplash.com/photo-1517841905240-472988babdf9?w=900&auto=format&fit=crop"]},
-{name:"Grace",age:21,city:"Douala",km:3,online:false,isNew:true,bio:"Smile always 😊 Student, love beach days",tags:["Beach","Photos","Afrobeats"],photos:["https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?w=900&auto=format&fit=crop","https://images.unsplash.com/photo-1488426862026-3ee34a7d66df?w=900&auto=format&fit=crop"]},
-{name:"Fatima",age:23,city:"Buea",km:8,online:true,isNew:false,bio:"Calm, respectful, looking for real connection 🌸",tags:["Reading","Nature","Tea"],photos:["https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=900&auto=format&fit=crop","https://images.unsplash.com/photo-1521146764736-56c929d59c83?w=900&auto=format&fit=crop"]},
-{name:"Chantal",age:25,city:"Douala",km:1,online:true,isNew:false,bio:"Party tonight? 🎉 I love meeting new people",tags:["Party","Dance","Travel"],photos:["https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=900&auto=format&fit=crop","https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?w=900&auto=format&fit=crop"]},
-{name:"Marie",age:23,city:"Douala",km:4,online:false,isNew:true,bio:"Business woman 💼 Coffee first?",tags:["Business","Coffee","Gym"],photos:["https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=900&auto=format&fit=crop","https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?w=900&auto=format&fit=crop"]}
-];
-var girls=allGirls,i=0,p=0,history=[];
-  allGirls=[];girls=allGirls;var me=null;
-auth.onAuthStateChanged(function(user){
-if(!user){location.href='login.html';return;}
-me=user;
-db.collection('users').get().then(function(snap){
-var real=[];
-snap.forEach(function(doc){
-if(doc.id==me.uid)return;
-var u=doc.data();
-real.push({uid:doc.id,name:u.name||'Dating Party User',age:u.age||'',city:u.city||u.location||'Cameroon',km:5,online:true,isNew:true,bio:u.bio||'New on Dating Party',tags:u.tags||['Music','Party'],photos:[u.photo||'https://via.placeholder.com/900x1200?text=Dating+Party']});
-});
-allGirls=real;girls=allGirls;i=0;p=0;show();
-});
-});
-function setFilter(btn,type){
-var chips=document.querySelectorAll('.chip');
-chips.forEach(function(c){c.classList.remove('active');});
-btn.classList.add('active');
-if(type=='near')girls=allGirls.filter(function(g){return g.km<=3;});
-else if(type=='online')girls=allGirls.filter(function(g){return g.online;});
-else if(type=='new')girls=allGirls.filter(function(g){return g.isNew;});
-else girls=allGirls;
-i=0;p=0;history=[];show();
-}
-function show(){
-if(i>=girls.length){
-document.getElementById('card').style.display='none';
-document.getElementById('actions').style.display='none';
-document.getElementById('empty').style.display='block';return;
-}
-var g=girls[i],card=document.getElementById('card');
-card.style.display='block';card.style.transform='';card.style.transition='';
-document.getElementById('actions').style.display='flex';
-document.getElementById('empty').style.display='none';
-document.getElementById('photo').src=g.photos[p];
-document.getElementById('bars').innerHTML=g.photos.map(function(x,n){return '<div class="bar '+(n==p?'on':'')+'"></div>';}).join('');
-document.getElementById('name').innerHTML=g.name+' <span>'+g.age+'</span> <span class="verified">✓</span>';
-document.getElementById('activeNow').innerText=g.online?'🟢 Active now':'';
-document.getElementById('meta').innerHTML='📍 '+g.km+' km away • '+g.city+(g.isNew?' • ✨ New here':'');
-document.getElementById('bio').innerText=g.bio;
-document.getElementById('tags').innerHTML=g.tags.map(function(t){return '<span class="tag">'+t+'</span>';}).join('');
-document.getElementById('likeStamp').style.opacity=0;
-document.getElementById('passStamp').style.opacity=0;
-}
-function moreInfo(){
-var g=girls[i];
-alert(g.name+', '+g.age+' ✓ Verified\n📍 '+g.city+' • '+g.km+' km away\n'+(g.online?'🟢 Active now':'⚪ Offline')+'\n\n'+g.bio+'\nInterests: '+g.tags.join(', '));
-}
-function decide(like,superLike){
-if(i>=girls.length)return;
-var g=girls[i];history.push(i);
-var card=document.getElementById('card');
-card.style.transition='transform .35s';
-card.style.transform='translateX('+(like?500:-500)+'px) rotate('+(like?18:-18)+'deg)';
-if(like){
-var liked=[];try{liked=JSON.parse(localStorage.getItem('liked')||'[]');}catch(e){}
-if(liked.indexOf(g.name)<0)liked.push(g.name);
-localStorage.setItem('liked',JSON.stringify(liked));
-}
-setTimeout(function(){i++;p=0;show();if(like&&(superLike||i%2==1))showMatch(g);},360);
-}
-function showMatch(g){
-document.getElementById('matchText').innerText='You and '+g.name+' liked each other';
-document.getElementById('matchPhoto').src=g.photos[0];
-document.getElementById('matchChat').onclick=function(){location.href='chat.html?name='+g.name;};
-document.getElementById('match').style.display='block';
-}
-function closeMatch(){document.getElementById('match').style.display='none';}
-function undo(){if(history.length){i=history.pop();p=0;show();}}
-function restart(){i=0;p=0;history=[];show();}
+let me=null,users=[];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s||'').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+const photoOf=p=>p.photo||p.photoURL||p.profilePic||p.image||p.avatar||'';
 
-var card=document.getElementById('card'),startX=0,dragging=false;
-card.addEventListener('pointerdown',function(e){startX=e.clientX;dragging=true;card.style.transition='';});
-window.addEventListener('pointermove',function(e){
-if(!dragging)return;var dx=e.clientX-startX;
-card.style.transform='translateX('+dx+'px) rotate('+(dx/18)+'deg)';
-document.getElementById('likeStamp').style.opacity=dx>30?1:0;
-document.getElementById('passStamp').style.opacity=dx<-30?1:0;
+auth.onAuthStateChanged(async user=>{
+ me=user;
+ try{
+  let snap=await db.collection('users').get();
+  users=snap.docs.filter(d=>!me||d.id!==me.uid)
+   .map(d=>({uid:d.id,...d.data()}));
+  if(!users.length)users=[{uid:'demo',name:'amina_22',age:22,city:'Douala',
+   bio:'Love music and weekend vibes 🎉 Who is in Douala?',photo:''}];
+  draw();
+ }catch(e){alert(e.message);}
 });
-window.addEventListener('pointerup',function(e){
-if(!dragging)return;dragging=false;var dx=e.clientX-startX;
-if(dx>110)decide(true);
-else if(dx<-110)decide(false);
-else{
-card.style.transition='transform .25s';card.style.transform='';
-document.getElementById('likeStamp').style.opacity=0;
-document.getElementById('passStamp').style.opacity=0;
-if(Math.abs(dx)<10&&i<girls.length){
-var rect=card.getBoundingClientRect();
-if(e.clientX>rect.left+rect.width/2&&p<girls[i].photos.length-1){p++;show();}
-else if(e.clientX<=rect.left+rect.width/2&&p>0){p--;show();}
+
+function draw(){
+ $('feed').innerHTML=users.map((p,i)=>`
+ <section class="slide" ${photoOf(p)?`style="background-image:url('${esc(photoOf(p))}')"`:''}>
+  <div class="info">
+   <h2>@${esc((p.name||'user').replace(/\s/g,'_').toLowerCase())}${p.age?', '+p.age:''} ${p.city?'• '+esc(p.city):''}</h2>
+   <p>${esc(p.bio||'Love music and weekend vibes 🎉')}</p>
+   <p><b>#douala #party #datingparty</b></p>
+  </div>
+  <div class="actions">
+   <div class="avatar" onclick="openProfile(${i})">${photoOf(p)?`<img src="${esc(photoOf(p))}">`:'👤'}</div>
+   <button class="plus" id="follow${i}" onclick="follow(${i})">+</button>
+   <button id="like${i}" onclick="like(${i})">🤍</button>
+   <div class="small" id="likeCount${i}">${p.likes||0}</div>
+   <button onclick="message(${i})">💬</button><div class="small">Chat</div>
+   <button onclick="share(${i})">↗️</button><div class="small">Share</div>
+  </div>
+ </section>`).join('');
 }
+function needLogin(){if(!me){alert('Login first');location.href='profile.html';return true;}return false;}
+function openProfile(i){
+ if(users[i].uid==='demo')return alert('Demo user');
+ location.href='profile.html?uid='+users[i].uid;
 }
-});
-show();
-</script>
-</body>
-</html>
+function message(i){
+ if(needLogin())return;
+ if(users[i].uid==='demo')return alert('Demo user, add real users first');
+ location.href='chat.html?uid='+users[i].uid;
+}
+async function like(i){
+ if(needLogin())return;
+ let btn=$('like'+i),liked=btn.classList.toggle('liked');
+ btn.textContent=liked?'❤️':'🤍';
+ let count=$('likeCount'+i);
+ count.textContent=+count.textContent+(liked?1:-1);
+ if(users[i].uid==='demo')return;
+ try{
+  await db.collection('likes').doc(me.uid+'_'+users[i].uid)
+   .set({from:me.uid,to:users[i].uid,liked,
+   createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+  await db.collection('users').doc(users[i].uid).update({
+   likes:firebase.firestore.FieldValue.increment(liked?1:-1)});
+ }catch(e){alert(e.message);}
+}
+async function follow(i){
+ if(needLogin())return;
+ let btn=$('follow'+i),on=btn.textContent==='+';
+ btn.textContent=on?'✓':'+';
+ alert(on?'Following '+users[i].name:'Unfollowed '+users[i].name);
+ if(users[i].uid==='demo')return;
+ try{await db.collection('follows').doc(me.uid+'_'+users[i].uid)
+  .set({from:me.uid,to:users[i].uid,following:on});}catch(e){alert(e.message);}
+}
+async function share(i){
+ let data={title:'Dating Party',
+  text:'Meet '+users[i].name+' on Dating Party',
+  url:location.origin+'/profile.html?uid='+users[i].uid};
+ try{
+  if(navigator.share)await navigator.share(data);
+  else{await navigator.clipboard.writeText(data.url);alert('Link copied ✅');}
+ }catch(e){}
+}
+</script></body></html>
