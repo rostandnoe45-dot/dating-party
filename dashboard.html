@@ -6,11 +6,12 @@
 <meta name="theme-color" content="#ff0066">
 <title>Dating Party</title>
 <style>
-body{background:linear-gradient(180deg,#1b0033,#12001f);color:#fff;font-family:Arial;margin:0;padding-bottom:75px}
+body{background:linear-gradient(180deg,#1b0033,#12001f);color:#fff;font-family:Arial;margin:0;padding-bottom:80px}
 .top{background:#1b0033ee;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5;border-bottom:1px solid #ff2e7e55}
 .logo{font-size:24px;font-weight:bold}
-.icons a{color:#fff;text-decoration:none;font-size:22px;margin-left:16px}
-.stories{display:flex;gap:14px;overflow-x:auto;padding:16px}
+.icons a{color:#fff;text-decoration:none;font-size:22px;margin-left:16px;position:relative}
+.badge{position:absolute;top:-7px;right:-10px;background:#ff2e7e;color:#fff;font-size:11px;border-radius:50%;padding:2px 6px;display:none}
+.stories{display:flex;gap:14px;overflow-x:auto;padding:16px;min-height:92px}
 .story{text-align:center;font-size:13px;min-width:68px;cursor:pointer}
 .circle{width:64px;height:64px;border-radius:50%;background:#333;border:3px solid #ff0066;display:flex;align-items:center;justify-content:center;font-size:32px;margin:auto;position:relative;overflow:hidden}
 .circle img,.avatar img{width:100%;height:100%;object-fit:cover}
@@ -22,7 +23,7 @@ button{background:linear-gradient(45deg,#ff2e7e,#8b2eff);color:#fff;border:none;
 .attach{width:100%;margin-top:12px}
 #preview img{width:100%;border-radius:12px;margin-top:10px}
 h3{padding:0 16px}
-.people{display:flex;gap:12px;overflow-x:auto;padding:0 16px}
+.people{display:flex;gap:12px;overflow-x:auto;padding:0 16px;min-height:215px}
 .person{background:#24103a;border:1px solid #8b2eff44;border-radius:20px;padding:16px;text-align:center;min-width:135px}
 .person img{width:110px;height:110px;border-radius:50%;object-fit:cover;border:3px solid #ff0066}
 .person .noimg{width:110px;height:110px;border-radius:50%;background:#333;font-size:55px;line-height:110px;margin:auto}
@@ -40,21 +41,31 @@ h3{padding:0 16px}
 .crow{display:flex;gap:8px;margin-top:8px}
 .crow input{flex:1;background:#18082b;border:1px solid #ff2e7e88;border-radius:20px;padding:10px;color:#fff;min-width:0}
 #viewer,#menu,#postMenu{display:none;position:fixed;inset:0;z-index:99;flex-direction:column}
-#viewer{background:#000}
-#menu,#postMenu{background:rgba(0,0,0,.6);justify-content:flex-end}
+#viewer{background:#000}#menu,#postMenu{background:rgba(0,0,0,.6);justify-content:flex-end}
 .sheet{background:#24103a;border-radius:20px 20px 0 0;padding:20px;max-height:85vh;overflow-y:auto}
 .sheet button{width:100%;padding:16px;margin:6px 0;background:#333;text-align:left;font-size:17px}
-.bars{display:flex;gap:5px;padding:12px}
-.bar{flex:1;height:4px;background:#555;border-radius:4px;overflow:hidden}
-.fill{height:100%;width:0;background:#fff}
+.bars{display:flex;gap:5px;padding:12px}.bar{flex:1;height:4px;background:#555;border-radius:4px;overflow:hidden}.fill{height:100%;width:0;background:#fff}
 .vhead{padding:0 16px;font-weight:bold;font-size:18px;display:flex;justify-content:space-between}
 #vbody{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;font-size:28px;font-weight:bold;padding:25px;background-size:cover;background-position:center}
 .tapzone{position:absolute;top:90px;bottom:0;width:35%}
+/* PROFESSIONAL SKELETON LOADING */
+.skel{background:linear-gradient(90deg,#2a1545 25%,#45206e 50%,#2a1545 75%);background-size:200% 100%;animation:shimmer 1.2s infinite;border-radius:10px}
+@keyframes shimmer{to{background-position:-200% 0}}
+.skel-post{background:#24103a;border:1px solid #8b2eff44;border-radius:20px;margin:12px;padding:16px}
+.skel-head{display:flex;gap:10px;align-items:center}
+.skel-circle{width:48px;height:48px;border-radius:50%;flex-shrink:0}
+.skel-line{height:14px;margin:8px 0}
+.skel-img{width:100%;height:320px;border-radius:15px;margin-top:12px}
+.skel-person{min-width:135px;height:215px;border-radius:20px}
 </style>
 </head>
 <body>
 <div class="top"><div class="logo">🎉 Dating Party</div>
-<div class="icons"><a href="discover.html">🔍</a><a href="chat.html">💬</a></div></div>
+<div class="icons">
+<a href="discover.html">🔍</a>
+<a href="notifications.html">🔔<span class="badge" id="notifBadge">0</span></a>
+<a href="chat.html">💬</a>
+</div></div>
 
 <div class="stories" id="stories"></div>
 
@@ -74,13 +85,172 @@ h3{padding:0 16px}
 <input type="file" id="changePhotoFile" accept="image/*" hidden onchange="saveNewPhoto(this)">
 
 <h3>People you may know</h3>
-<div class="people" id="people"></div>
-<div id="feed"><p class="small" style="padding:16px">Loading posts...</p></div>
+<div class="people" id="people">
+<div class="skel skel-person"></div><div class="skel skel-person"></div><div class="skel skel-person"></div>
+</div>
+
+<div id="feed">
+<div class="skel-post"><div class="skel-head"><div class="skel skel-circle"></div><div style="flex:1"><div class="skel skel-line" style="width:45%"></div><div class="skel skel-line" style="width:25%"></div></div></div><div class="skel skel-line" style="width:85%"></div><div class="skel skel-img"></div></div>
+<div class="skel-post"><div class="skel-head"><div class="skel skel-circle"></div><div style="flex:1"><div class="skel skel-line" style="width:40%"></div><div class="skel skel-line" style="width:20%"></div></div></div><div class="skel skel-line" style="width:70%"></div><div class="skel skel-img"></div></div>
+</div>
 
 <div class="nav">
 <a href="dashboard.html">🏠<br>Home</a><a href="discover.html">🔍<br>Discover</a>
 <a href="matches.html">❤️<br>Matches</a><a href="chat.html">💬<br>Messages</a>
 <a href="profile.html">👤<br>Profile</a></div>
 
-<div id="menu" onclick="if(event.target==this)closeMenu()">
-<div class="sheet
+<div id="menu" onclick="if(event.target==this)closeMenu()"><div class="sheet"><h3 style="padding:0">Add status</h3>
+<button onclick="closeMenu();document.getElementById('statusFile').click()">🖼️ Photo</button>
+<button onclick="addStatusText()">✍️ Text note</button>
+<button id="viewMine" onclick="viewMyStatus()">👁️ View my status</button>
+<button onclick="closeMenu()">✕ Cancel</button></div></div>
+
+<div id="postMenu" onclick="if(event.target==this)closePostMenu()"><div class="sheet">
+<button onclick="closePostMenu();editPost(currentPostId)">✏️ Edit post</button>
+<button onclick="closePostMenu();changePhoto(currentPostId)">🖼️ Change photo</button>
+<button onclick="closePostMenu();copyPost(currentPostId)">📋 Copy text</button>
+<button onclick="closePostMenu();savePost(currentPostId)">🔖 Save post</button>
+<button onclick="closePostMenu();pinPost(currentPostId)">📌 Pin post</button>
+<button onclick="closePostMenu();sharePost()">↗️ Share post</button>
+<button onclick="closePostMenu();hidePost(currentPostId)">🙈 Hide post</button>
+<button onclick="closePostMenu();deletePost(currentPostId)" style="color:#ff7777">🗑️ Delete post</button>
+<button onclick="closePostMenu()">✕ Cancel</button></div></div>
+
+<div id="viewer"><div class="bars" id="bars"></div>
+<div class="vhead"><span id="vname"></span><span onclick="closeViewer()">✕</span></div>
+<div id="vbody"></div>
+<div class="tapzone" style="left:0" onclick="move(-1)"></div>
+<div class="tapzone" style="right:0" onclick="move(1)"></div></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase.js"></script>
+<script>
+let me=null,myProfile={},pendingPhoto=null,statuses=[],sentRequests=[],peopleCache=[];
+let pressTimer=null,currentPostId=null,photoPostId=null;
+function esc(s){return (s||'').replace(/</g,'&lt;');}
+function timeAgo(t){if(!t||!t.toMillis)return'Just now';const s=(Date.now()-t.toMillis())/1000;if(s<60)return'Just now';if(s<3600)return Math.floor(s/60)+' min ago';if(s<86400)return Math.floor(s/3600)+' hrs ago';return Math.floor(s/86400)+' days ago';}
+
+auth.onAuthStateChanged(async user=>{
+  if(!user){location.href='login.html';return;}
+  me=user;
+  const doc=await db.collection('users').doc(me.uid).get();
+  myProfile=doc.exists?doc.data():{name:'Friend',photo:''};
+  document.getElementById('myAvatar').innerHTML=myProfile.photo?'<img src="'+myProfile.photo+'">':'👤';
+  loadBadge();loadRequests();loadPeople();loadPosts();loadStatuses();
+});
+
+async function loadBadge(){
+  try{
+    const snap=await db.collection('notifications').where('to','==',me.uid).get();
+    let n=0;snap.forEach(d=>{if(!d.data().read)n++;});
+    const b=document.getElementById('notifBadge');
+    b.innerText=n;b.style.display=n?'block':'none';
+  }catch(e){}
+}
+
+async function saveProfile(i){if(!i.files[0])return;const data=await compressImage(i.files[0],300);await db.collection('users').doc(me.uid).set({photo:data},{merge:true});myProfile.photo=data;document.getElementById('myAvatar').innerHTML='<img src="'+data+'">';}
+async function attachPostMedia(i){if(!i.files[0])return;pendingPhoto=await compressImage(i.files[0],700);document.getElementById('preview').innerHTML='<img src="'+pendingPhoto+'">';}
+async function addPost(){
+  const box=document.getElementById('postText'),t=box.value.trim();
+  if(!t&&!pendingPhoto){alert('Write something or add photo');return;}
+  await db.collection('posts').add({uid:me.uid,name:myProfile.name||'Friend',photo:myProfile.photo||'',text:t,image:pendingPhoto||'',likes:[],savedBy:[],pinned:false,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+  box.value='';pendingPhoto=null;document.getElementById('preview').innerHTML='';
+}
+
+function loadPosts(){
+  db.collection('posts').orderBy('createdAt','desc').limit(10).onSnapshot(snap=>{
+    const hidden=JSON.parse(localStorage.getItem('hiddenPosts')||'[]');
+    let html='';
+    snap.forEach(d=>{
+      if(hidden.includes(d.id))return;
+      const x=d.data(),liked=(x.likes||[]).includes(me.uid),mine=x.uid===me.uid;
+      html+='<div class="post" '+(mine?'oncontextmenu="return false" ontouchstart="startPress(\''+d.id+'\')" ontouchend="cancelPress()" ontouchmove="cancelPress()" onmousedown="startPress(\''+d.id+'\')" onmouseup="cancelPress()" onmouseleave="cancelPress()"':'')+'>'
+      +'<div class="head"><div class="avatar">'+(x.photo?'<img src="'+x.photo+'">':'👤')+'</div><div><b>'+esc(x.name)+(x.pinned?' 📌':'')+'</b><div class="small">'+timeAgo(x.createdAt)+'</div></div></div>'
+      +'<p>'+esc(x.text)+'</p>'+(x.image?'<img class="postimg" loading="lazy" src="'+x.image+'">':'')
+      +'<div class="small" style="margin-top:8px">❤️ '+(x.likes||[]).length+' likes</div>'
+      +'<div class="actions"><span onclick="toggleLike(\''+d.id+'\',\''+x.uid+'\')">'+(liked?'❤️ Liked':'🤍 Like')+'</span><span onclick="document.getElementById(\'ci-'+d.id+'\').focus()">💬 Comment</span><span onclick="sharePost()">↗ Share</span></div>'
+      +'<div id="comments-'+d.id+'"></div><div class="crow"><input id="ci-'+d.id+'" placeholder="Write a comment..."><button onclick="addComment(\''+d.id+'\',\''+x.uid+'\')">Send</button></div></div>';
+    });
+    document.getElementById('feed').innerHTML=html||'<p class="small" style="padding:16px">No posts yet 🎉</p>';
+    snap.forEach(d=>loadComments(d.id));
+  });
+}
+
+function startPress(id){cancelPress();pressTimer=setTimeout(()=>{currentPostId=id;if(navigator.vibrate)navigator.vibrate(50);document.getElementById('postMenu').style.display='flex';},600);}
+function cancelPress(){clearTimeout(pressTimer);}
+function closePostMenu(){document.getElementById('postMenu').style.display='none';}
+async function deletePost(id){if(!confirm('Delete this post?'))return;await db.collection('posts').doc(id).delete();}
+async function editPost(id){const ref=db.collection('posts').doc(id);const doc=await ref.get();const t=prompt('Edit your post:',doc.data().text||'');if(t===null)return;await ref.update({text:t});}
+async function copyPost(id){const doc=await db.collection('posts').doc(id).get();await navigator.clipboard.writeText(doc.data().text||'');alert('Copied ✅');}
+async function savePost(id){await db.collection('posts').doc(id).update({savedBy:firebase.firestore.FieldValue.arrayUnion(me.uid)});alert('Saved 🔖');}
+async function pinPost(id){await db.collection('posts').doc(id).update({pinned:true});}
+function hidePost(id){let h=JSON.parse(localStorage.getItem('hiddenPosts')||'[]');h.push(id);localStorage.setItem('hiddenPosts',JSON.stringify(h));location.reload();}
+function changePhoto(id){photoPostId=id;document.getElementById('changePhotoFile').click();}
+async function saveNewPhoto(i){if(!i.files[0])return;const data=await compressImage(i.files[0],700);await db.collection('posts').doc(photoPostId).update({image:data});}
+
+async function toggleLike(id,ownerUid){
+  const ref=db.collection('posts').doc(id),doc=await ref.get(),likes=doc.data().likes||[];
+  if(likes.includes(me.uid)){await ref.update({likes:firebase.firestore.FieldValue.arrayRemove(me.uid)});}
+  else{
+    await ref.update({likes:firebase.firestore.FieldValue.arrayUnion(me.uid)});
+    if(typeof sendNotification==='function')sendNotification(ownerUid,'like','liked your post');
+  }
+}
+function loadComments(postId){db.collection('posts').doc(postId).collection('comments').orderBy('createdAt','asc').limit(20).onSnapshot(snap=>{let html='';snap.forEach(d=>{const c=d.data();html+='<div class="comment"><b>'+esc(c.name)+'</b> '+esc(c.text)+'</div>';});const el=document.getElementById('comments-'+postId);if(el)el.innerHTML=html;});}
+async function addComment(postId,ownerUid){
+  const input=document.getElementById('ci-'+postId),t=input.value.trim();if(!t)return;
+  await db.collection('posts').doc(postId).collection('comments').add({uid:me.uid,name:myProfile.name||'Friend',text:t,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+  input.value='';
+  if(typeof sendNotification==='function')sendNotification(ownerUid,'comment','commented: '+t);
+}
+function sharePost(){if(navigator.share)navigator.share({title:'Dating Party',url:location.href});else alert(location.href);}
+
+function loadRequests(){db.collection('friendRequests').where('from','==',me.uid).get().then(snap=>{sentRequests=[];snap.forEach(d=>sentRequests.push(d.data().to));drawPeople();});}
+async function loadPeople(){
+  const snap=await db.collection('users').limit(10).get();
+  peopleCache=[];snap.forEach(d=>{if(d.id!==me.uid){const p=d.data();peopleCache.push({uid:d.id,name:p.name,age:p.age,gender:p.gender,photo:p.photo});}});
+  drawPeople();
+}
+function drawPeople(){
+  if(!peopleCache.length)return;
+  let html='';
+  peopleCache.forEach(p=>{
+    if(sentRequests.includes(p.uid))return;
+    html+='<div class="person">'+(p.photo?'<img loading="lazy" src="'+p.photo+'">':'<div class="noimg">👤</div>')+'<br><b>'+esc(p.name||'Friend')+(p.age?', '+esc(p.age):'')+'</b>'+(p.gender?'<div class="small">'+esc(p.gender)+'</div>':'')+'<button onclick="addFriend(\''+p.uid+'\',this)">➕ Add Friend</button><button onclick="location.href=\'chat.html?uid='+p.uid+'&name='+encodeURIComponent(p.name||'Friend')+'\'">💬 Message</button></div>';
+  });
+  document.getElementById('people').innerHTML=html||'<p class="small">No new people 🎉</p>';
+}
+async function addFriend(uid,btn){
+  btn.innerText='✓ Request Sent';btn.disabled=true;
+  await db.collection('friendRequests').add({from:me.uid,to:uid,status:'pending',createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+  if(typeof sendNotification==='function')sendNotification(uid,'friend','sent you a friend request');
+}
+
+function loadStatuses(){
+  const dayAgo=new Date(Date.now()-24*3600*1000);
+  db.collection('statuses').where('createdAt','>',dayAgo).orderBy('createdAt','desc').limit(20).get()
+  .then(snap=>{statuses=[];snap.forEach(d=>statuses.push({id:d.id,...d.data()}));drawStories();})
+  .catch(()=>drawStories());
+}
+function drawStories(){
+  const mine=statuses.filter(s=>s.uid===me.uid),last=mine[0];
+  const img=last&&last.type=='photo'?last.data:[STRIPPED]
+  let html='<div class="story" onclick="openMenu()"><div class="circle">'+(img?'<img src="'+img+'">':'👤')+'<span class="plus">+</span></div>'+(mine.length?'My Status':'Add status')+'</div>';
+  const seen={};statuses.forEach((s,i)=>{if(s.uid===me.uid||seen[s.uid])return;seen[s.uid]=1;html+='<div class="story" onclick="openViewer('+i+')"><div class="circle">'+(s.type=='photo'?'<img src="'+s.data+'">':(s.photo?'<img src="'+s.photo+'">':'👤'))+'</div>'+esc(s.name)+'</div>';});
+  document.getElementById('stories').innerHTML=html;
+}
+async function addStatusMedia(i){if(!i.files[0])return;const data=await compressImage(i.files[0],700);await db.collection('statuses').add({uid:me.uid,name:myProfile.name||'Friend',photo:myProfile.photo||'',type:'photo',data:data,[STRIPPED] added ✅');loadStatuses();}
+async function addStatusText(){closeMenu();const t=prompt('Write your status note:');if(!t)return;await db.collection('statuses').add({uid:me.uid,name:myProfile.name||'Friend',photo:myProfile.photo||'',type:'text',data:t,[STRIPPED]
+function openMenu(){document.getElementById('viewMine').style.display=statuses.some(s=>s.uid===me.uid)?'block':'none';document.getElementById('menu').style.display='flex';}
+function closeMenu(){document.getElementById('menu').style.display='none';}
+let cur=0,timer=null;
+function viewMyStatus(){closeMenu();const i=statuses.findIndex(s=>s.uid===me.uid);if(i>=0)openViewer(i);}
+function openViewer(i){cur=i;document.getElementById('viewer').style.display='flex';showStatus();}
+function showStatus(){clearInterval(timer);const g=statuses[cur];if(!g){closeViewer();return;}document.getElementById('vname').innerText=g.name;const b=document.getElementById('vbody');b.style.backgroundImage='none';if(g.type=='photo'){b.style.backgroundImage='url('+g.data+')';b.innerHTML='';}else{b.style.background='#ff0066';b.innerHTML=esc(g.data);}let bars='';statuses.forEach((x,i)=>{bars+='<div class="bar"><div class="fill" id="fill'+i+'" style="width:'+(i<cur?100:0)+'%"></div></div>';});document.getElementById('bars').innerHTML=bars;let w=0;timer=setInterval(()=>{w+=2;const f=document.getElementById('fill'+cur);if(f)f.style.width=w+'%';if(w>=100)move(1);},100);}
+function move(d){cur+=d;if(cur<0)cur=0;if(cur>=statuses.length){closeViewer();return;}showStatus();}
+function closeViewer(){clearInterval(timer);document.getElementById('viewer').style.display='none';}
+</script>
+</body>
+</html>
