@@ -1,119 +1,75 @@
 <!DOCTYPE html>
-<html><head><meta charset="UTF-8">
+<html>
+<head>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Dating Party</title>
+<title>Discover - Dating Party</title>
 <style>
-*{box-sizing:border-box;font-family:Arial}body{margin:0;background:black;color:white}
-.top{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;justify-content:center;gap:28px;padding:18px;font-size:19px;font-weight:bold;text-shadow:0 1px 5px #000}
-.top span{opacity:.75}.top .active{opacity:1;border-bottom:3px solid white;padding-bottom:5px}
-#feed{height:100vh;overflow-y:auto;scroll-snap-type:y mandatory;padding-bottom:62px}
-.slide{height:100vh;scroll-snap-align:start;position:relative;background:linear-gradient(160deg,#00bfa6,#ff2e63);background-size:cover;background-position:center}
-.slide:before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 45%,#000c)}
-.info{position:absolute;left:16px;right:95px;bottom:82px;z-index:2;text-shadow:0 1px 5px #000}
-.info h2{margin:0 0 8px;font-size:25px}.info p{margin:5px 0;font-size:17px}
-.actions{position:absolute;right:14px;bottom:95px;z-index:2;display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center;font-weight:bold}
-.actions button{width:58px;height:58px;border-radius:50%;border:0;background:#0006;color:white;font-size:30px}
-.actions .liked{color:#ff2e63}.small{font-size:13px;margin-top:-12px}
-.avatar{width:56px;height:56px;border-radius:50%;border:2px solid white;background:#dfe5e7;display:flex;align-items:center;justify-content:center;font-size:30px;overflow:hidden}
-.avatar img{width:100%;height:100%;object-fit:cover}
-.plus{background:#ff2e63!important;width:24px!important;height:24px!important;font-size:18px!important;margin-top:-16px}
-nav{position:fixed;bottom:0;left:0;right:0;z-index:6;background:black;display:flex;justify-content:space-around;padding:9px 0;border-top:1px solid #333}
-nav a{color:white;text-decoration:none;text-align:center;font-size:12px}
-nav .active{color:#53bdeb;font-weight:bold}
-</style></head><body>
+body{background:#000;color:#fff;font-family:Arial;margin:0}
+#feed{height:calc(100vh - 65px);overflow-y:auto;scroll-snap-type:y mandatory}
+.post{height:calc(100vh - 65px);scroll-snap-align:start;position:relative;background:#1b0033}
+.post img.bg{width:100%;height:100%;object-fit:cover}
+.info{position:absolute;left:16px;bottom:25px;right:90px;text-shadow:2px 2px 5px #000}
+.info h2{margin:5px 0}
+.actions{position:absolute;right:14px;bottom:90px;text-align:center}
+.actions div{margin:18px 0;cursor:pointer;font-size:14px}
+.actions .icon{font-size:42px;display:block}
+.avatar{width:56px;height:56px;border-radius:50%;border:2px solid #ff2e7e;object-fit:cover;background:#333;margin:auto}
+.top{position:fixed;top:0;left:0;right:0;text-align:center;padding:18px;font-size:19px;font-weight:bold;z-index:5;text-shadow:2px 2px 5px #000}
+.empty{padding:120px 25px;text-align:center}
+.nav{position:fixed;bottom:0;left:0;right:0;height:65px;background:#18082b;display:flex;justify-content:space-around;align-items:center;border-top:1px solid #ff2e7e55;z-index:5}
+.nav a{color:#d8bfff;text-decoration:none;font-size:13px;text-align:center}
+</style>
+</head>
+<body>
+<div class="top">Following &nbsp; <u>For You</u></div>
+<div id="feed"><div class="empty">Loading real posts...</div></div>
 
-<div class="top"><span>Following</span><span class="active">For You</span></div>
-<div id="feed"><div class="slide"><div class="info"><h2>Loading...</h2></div></div></div>
-
-<nav>
-<a class="active" href="index.html">🏠<br>Home</a>
-<a href="discover.html">🔍<br>Discover</a>
-<a href="matches.html">❤️<br>Matches</a>
-<a href="chat.html">💬<br>Messages</a>
-<a href="profile.html">👤<br>Profile</a>
-</nav>
+<div class="nav">
+<a href="dashboard.html">🏠<br>Home</a><a href="discover.html">🔍<br>Discover</a>
+<a href="matches.html">❤️<br>Matches</a><a href="chat.html">💬<br>Messages</a>
+<a href="profile.html">👤<br>Profile</a></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase.js"></script>
 <script>
-let me=null,users=[];
-const $=id=>document.getElementById(id);
-const esc=s=>String(s||'').replace(/</g,'&lt;').replace(/"/g,'&quot;');
-const photoOf=p=>p.photo||p.photoURL||p.profilePic||p.image||p.avatar||'';
+let me=null;
+function esc(s){return (s||'').replace(/</g,'&lt;');}
 
-auth.onAuthStateChanged(async user=>{
- me=user;
- try{
-  let snap=await db.collection('users').get();
-  users=snap.docs.filter(d=>!me||d.id!==me.uid)
-   .map(d=>({uid:d.id,...d.data()}));
-  if(!users.length)users=[{uid:'demo',name:'amina_22',age:22,city:'Douala',
-   bio:'Love music and weekend vibes 🎉 Who is in Douala?',photo:''}];
-  draw();
- }catch(e){alert(e.message);}
+auth.onAuthStateChanged(user=>{
+  if(!user){location.href='login.html';return;}
+  me=user;loadDiscover();
 });
 
-function draw(){
- $('feed').innerHTML=users.map((p,i)=>`
- <section class="slide" ${photoOf(p)?`style="background-image:url('${esc(photoOf(p))}')"`:''}>
-  <div class="info">
-   <h2>@${esc((p.name||'user').replace(/\s/g,'_').toLowerCase())}${p.age?', '+p.age:''} ${p.city?'• '+esc(p.city):''}</h2>
-   <p>${esc(p.bio||'Love music and weekend vibes 🎉')}</p>
-   <p><b>#douala #party #datingparty</b></p>
-  </div>
-  <div class="actions">
-   <div class="avatar" onclick="openProfile(${i})">${photoOf(p)?`<img src="${esc(photoOf(p))}">`:'👤'}</div>
-   <button class="plus" id="follow${i}" onclick="follow(${i})">+</button>
-   <button id="like${i}" onclick="like(${i})">🤍</button>
-   <div class="small" id="likeCount${i}">${p.likes||0}</div>
-   <button onclick="message(${i})">💬</button><div class="small">Chat</div>
-   <button onclick="share(${i})">↗️</button><div class="small">Share</div>
-  </div>
- </section>`).join('');
+function loadDiscover(){
+  db.collection('posts').orderBy('createdAt','desc').limit(50).onSnapshot(snap=>{
+    let html='';
+    snap.forEach(d=>{
+      const x=d.data();
+      if(!x.image)return; // only real photo posts
+      const liked=(x.likes||[]).includes(me.uid);
+      html+='<div class="post"><img class="bg" src="'+x.image+'">'
+      +'<div class="info"><h2>@'+esc(x.name)+' • Douala</h2><p>'+esc(x.text)+'</p><p>#datingparty</p></div>'
+      +'<div class="actions">'
+      +(x.photo?'<img class="avatar" src="'+x.photo+'">':'<div class="avatar"></div>')
+      +'<div onclick="toggleLike(\''+d.id+'\')"><span class="icon">'+(liked?'❤️':'🤍')+'</span>'+(x.likes||[]).length+'</div>'
+      +'<div onclick="location.href=\'dashboard.html\'"><span class="icon">💬</span>Comment</div>'
+      +'<div onclick="sharePost()"><span class="icon">↗️</span>Share</div>'
+      +'</div></div>';
+    });
+    document.getElementById('feed').innerHTML=html||'<div class="empty"><h2>No photo posts yet 🎉</h2><p>Post a photo on Home, it will appear here. No fake people.</p></div>';
+  });
 }
-function needLogin(){if(!me){alert('Login first');location.href='profile.html';return true;}return false;}
-function openProfile(i){
- if(users[i].uid==='demo')return alert('Demo user');
- location.href='profile.html?uid='+users[i].uid;
+async function toggleLike(id){
+  const ref=db.collection('posts').doc(id),doc=await ref.get(),likes=doc.data().likes||[];
+  if(likes.includes(me.uid))await ref.update({likes:firebase.firestore.FieldValue.arrayRemove(me.uid)});
+  else await ref.update({likes:firebase.firestore.FieldValue.arrayUnion(me.uid)});
 }
-function message(i){
- if(needLogin())return;
- if(users[i].uid==='demo')return alert('Demo user, add real users first');
- location.href='chat.html?uid='+users[i].uid;
+function sharePost(){
+  if(navigator.share)navigator.share({title:'Dating Party',url:location.href});
+  else alert(location.href);
 }
-async function like(i){
- if(needLogin())return;
- let btn=$('like'+i),liked=btn.classList.toggle('liked');
- btn.textContent=liked?'❤️':'🤍';
- let count=$('likeCount'+i);
- count.textContent=+count.textContent+(liked?1:-1);
- if(users[i].uid==='demo')return;
- try{
-  await db.collection('likes').doc(me.uid+'_'+users[i].uid)
-   .set({from:me.uid,to:users[i].uid,liked,
-   createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-  await db.collection('users').doc(users[i].uid).update({
-   likes:firebase.firestore.FieldValue.increment(liked?1:-1)});
- }catch(e){alert(e.message);}
-}
-async function follow(i){
- if(needLogin())return;
- let btn=$('follow'+i),on=btn.textContent==='+';
- btn.textContent=on?'✓':'+';
- alert(on?'Following '+users[i].name:'Unfollowed '+users[i].name);
- if(users[i].uid==='demo')return;
- try{await db.collection('follows').doc(me.uid+'_'+users[i].uid)
-  .set({from:me.uid,to:users[i].uid,following:on});}catch(e){alert(e.message);}
-}
-async function share(i){
- let data={title:'Dating Party',
-  text:'Meet '+users[i].name+' on Dating Party',
-  url:location.origin+'/profile.html?uid='+users[i].uid};
- try{
-  if(navigator.share)await navigator.share(data);
-  else{await navigator.clipboard.writeText(data.url);alert('Link copied ✅');}
- }catch(e){}
-}
-</script></body></html>
+</script>
+</body>
+</html>
