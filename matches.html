@@ -2,147 +2,104 @@
 <html>
 <head>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#000000">
-<title>Matches</title>
+<title>Matches - Dating Party</title>
 <style>
 *{box-sizing:border-box}
-body{background:#000;color:#fff;font-family:Arial;margin:0;overflow:hidden}
-.top{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;justify-content:center;gap:24px;padding:18px;font-size:18px;font-weight:bold;text-shadow:1px 1px 5px #000}
-.top span{opacity:.65;cursor:pointer;padding-bottom:5px}
-.top .on{opacity:1;border-bottom:3px solid #fff}
-.top a{position:absolute;right:18px;color:#fff;text-decoration:none}
-#feed{height:100vh;overflow-y:scroll;scroll-snap-type:y mandatory;padding-bottom:65px}
-.page{position:relative;height:calc(100vh - 65px);scroll-snap-align:start;overflow:hidden;background:#111}
-.page img.bg{width:100%;height:100%;object-fit:cover;object-position:center top}
-.shade{position:absolute;left:0;right:0;bottom:0;height:45%;background:linear-gradient(transparent,rgba(0,0,0,.85))}
-.info{position:absolute;left:14px;right:85px;bottom:22px;text-shadow:1px 1px 5px #000}
-.user{font-size:21px;font-weight:bold}
-.verified{color:#29b6f6}
-.bio{font-size:16px;margin-top:7px;line-height:1.4}
-.tags{font-weight:bold;margin-top:7px}
-.song{margin-top:9px;font-size:15px}
-.side{position:absolute;right:12px;bottom:25px;text-align:center;z-index:3}
-.side .item{margin:18px 0;cursor:pointer;text-shadow:1px 1px 5px #000}
-.side .icon{font-size:40px;display:block}
-.side .count{font-size:14px;font-weight:bold}
-.avatarWrap{position:relative;width:52px;height:52px;margin:auto;cursor:pointer}
-.avatarWrap img{width:52px;height:52px;border-radius:50%;border:2px solid #fff;object-fit:cover}
-.follow{position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);width:21px;height:21px;border-radius:50%;background:#ff0066;font-size:15px;line-height:21px;font-weight:bold}
-.follow.done{background:#fff;color:#ff0066}
-.disc{width:46px;height:46px;border-radius:50%;margin:18px auto 0;object-fit:cover;border:9px solid #222;animation:spin 4s linear infinite;cursor:pointer}
-@keyframes spin{to{transform:rotate(360deg)}}
-.bigHeart{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%) scale(0);font-size:110px;z-index:4;pointer-events:none;transition:transform .25s}
-.bigHeart.show{transform:translate(-50%,-50%) scale(1)}
-.empty{text-align:center;padding:150px 30px}
-.empty button{background:#ff0066;color:#fff;border:0;border-radius:25px;padding:15px 28px;font-size:17px;font-weight:bold}
-#sheet{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:99;align-items:flex-end}
-.sheetBox{background:#1a1a1a;width:100%;border-radius:22px 22px 0 0;padding:22px;text-align:center}
-.sheetBox img{width:95px;height:95px;border-radius:50%;object-fit:cover;border:3px solid #ff0066}
-.sheetBox button{width:100%;padding:15px;border:0;border-radius:25px;font-size:16px;font-weight:bold;margin-top:10px;background:#333;color:#fff}
-#toast{display:none;position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#fff;color:#000;padding:12px 20px;border-radius:25px;font-weight:bold;z-index:100;white-space:nowrap}
-.nav{position:fixed;bottom:0;left:0;right:0;background:#000;padding:10px;display:flex;justify-content:space-around;z-index:10;border-top:1px solid #222}
-.nav a{color:#fff;text-decoration:none;font-size:13px;text-align:center}
+body{background:linear-gradient(180deg,#1b0033,#12001f);color:#fff;font-family:Arial;margin:0;padding-bottom:85px}
+.top{padding:16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:#1b0033ee;z-index:5}
+.top b{font-size:26px}.top span{font-size:22px;margin-left:16px}
+.search{margin:0 16px 14px;background:#24103a;border:1px solid #8b2eff44;border-radius:25px;padding:13px 16px;display:flex;gap:10px}
+.search input{flex:1;background:none;border:0;color:#fff;outline:none;font-size:16px}
+.tabs{display:flex;gap:8px;padding:0 16px;overflow-x:auto}
+.tabs button{border:0;border-radius:20px;padding:10px 18px;background:#333;color:#fff;font-weight:bold;white-space:nowrap}
+.tabs button.active{background:linear-gradient(45deg,#ff2e7e,#8b2eff)}
+h3{padding:18px 16px 5px;margin:0}
+.small{color:#d8bfff;font-size:13px}
+.req{display:flex;gap:12px;align-items:center;background:#24103a;border:1px solid #8b2eff44;border-radius:18px;margin:10px 14px;padding:14px}
+.req img,.noimg{width:72px;height:72px;border-radius:50%;object-fit:cover;background:#333;font-size:40px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.req .info{flex:1}
+.btn{border:0;border-radius:10px;padding:11px 16px;font-weight:bold;color:#fff;background:linear-gradient(45deg,#ff2e7e,#8b2eff);margin:4px 4px 0 0}
+.grey{background:#3a3a4a}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px}
+.card{background:#24103a;border:1px solid #8b2eff44;border-radius:20px;overflow:hidden}
+.card .photo{width:100%;height:190px;object-fit:cover;background:#333;display:flex;align-items:center;justify-content:center;font-size:80px}
+.card .body{padding:12px}
+.card b{font-size:17px}
+.card button{width:100%;margin-top:8px}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#18082bf2;padding:10px;display:flex;justify-content:space-around;border-top:1px solid #ff2e7e55;z-index:5}
+.nav a{color:#d8bfff;text-decoration:none;font-size:13px;text-align:center}
+.badge{background:#ff2e7e;border-radius:50%;padding:2px 7px;font-size:12px}
 </style>
 </head>
 <body>
-<div class="top">
-<span id="tabFollowing" onclick="setTab('following')">Following</span>
-<span id="tabForYou" class="on" onclick="setTab('foryou')">For You</span>
-<a href="discover.html">🔍</a>
-</div>
-<div id="feed"></div>
-<div id="toast"></div>
 
-<div id="sheet" onclick="if(event.target==this)closeSheet()">
-<div class="sheetBox">
-<img id="sheetPhoto">
-<h2 id="sheetName" style="margin:10px 0 4px"></h2>
-<div id="sheetBio" style="color:#aaa"></div>
-<p id="sheetSong"></p>
-<button style="background:#ff0066" id="sheetChat">💬 Message</button>
-<button id="sheetFollow"></button>
-<button onclick="closeSheet()">Close</button>
-</div></div>
+<div class="top"><b>Matches ❤️</b><div><span>🔍</span><span onclick="location.href='chat.html'">💬</span></div></div>
+
+<div class="search">🔍 <input id="search" placeholder="Search people..." oninput="drawPeople()"></div>
+
+<div class="tabs">
+<button class="active">For You</button>
+<button onclick="document.getElementById('reqTitle').scrollIntoView()">Requests <span class="badge" id="reqCount">0</span></button>
+<button onclick="document.getElementById('friendTitle').scrollIntoView()">Friends</button>
+<button>Near Douala 📍</button>
+</div>
+
+<h3 id="reqTitle">Friend Requests</h3>
+<div id="requests"><p class="small" style="padding:0 16px">Loading...</p></div>
+
+<h3 id="friendTitle">My Friends</h3>
+<div id="friends"><p class="small" style="padding:0 16px">Loading...</p></div>
+
+<h3>People You May Know</h3>
+<div class="grid" id="people"></div>
 
 <div class="nav">
 <a href="dashboard.html">🏠<br>Home</a><a href="discover.html">🔍<br>Discover</a>
 <a href="matches.html">❤️<br>Matches</a><a href="chat.html">💬<br>Messages</a>
 <a href="profile.html">👤<br>Profile</a></div>
 
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase.js"></script>
 <script>
-var all=[
-{name:"Amina",age:22,city:"Douala",bio:"Love music and weekend vibes 🎉 Who is in Douala?",tags:"#douala #party #datingparty",song:"🎵 Afrobeats Mix • Original sound",likes:"12.4K",comments:"328",photo:"https://images.unsplash.com/photo-1509631179647-0177331693ae?w=1000&auto=format&fit=crop"},
-{name:"Sarah",age:24,city:"Yaounde",bio:"New here 👋 Serious people only please ❤️",tags:"#newhere #yaounde #love",song:"🎵 Love Song • Sarah",likes:"8.1K",comments:"194",photo:"https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=1000&auto=format&fit=crop"},
-{name:"Grace",age:21,city:"Douala",bio:"Smile always 😊 Beach day tomorrow?",tags:"#smile #beach #douala",song:"🎵 Summer Vibes • Grace",likes:"21K",comments:"512",photo:"https://images.unsplash.com/photo-1529139574466-a303027c1d8b?w=1000&auto=format&fit=crop"},
-{name:"Chantal",age:25,city:"Douala",bio:"Party tonight 🎉 Send me a message",tags:"#party #nightlife #cameroon",song:"🎵 Party Mix • Chantal",likes:"9.7K",comments:"267",photo:"https://images.unsplash.com/photo-1496747611176-843222e1e57c?w=1000&auto=format&fit=crop"},
-{name:"Marie",age:23,city:"Douala",bio:"Coffee first? ☕ Business woman 💼",tags:"#coffee #business #dating",song:"🎵 Chill Vibes • Marie",likes:"6.3K",comments:"141",photo:"https://images.unsplash.com/photo-1483985988355-763728e1935b?w=1000&auto=format&fit=crop"},
-{name:"Nadia",age:22,city:"Douala",bio:"Yellow is my colour 💛 Say hi 👋",tags:"#fashion #douala #smile",song:"🎵 Happy Day • Nadia",likes:"15K",comments:"402",photo:"https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?w=1000&auto=format&fit=crop"}
-];
-var tab='foryou';
-function getList(key){try{return JSON.parse(localStorage.getItem(key)||'[]');}catch(e){return[];}}
-function toast(t){
-var el=document.getElementById('toast');el.innerText=t;el.style.display='block';
-setTimeout(function(){el.style.display='none';},1800);
-}
-function setTab(t){
-tab=t;
-document.getElementById('tabFollowing').className=t=='following'?'on':'';
-document.getElementById('tabForYou').className=t=='foryou'?'on':'';
-render();
-}
-function render(){
-var following=getList('following');
-var girls=tab=='following'?all.filter(function(g){return following.indexOf(g.name)>=0;}):all;
-if(!girls.length){
-document.getElementById('feed').innerHTML='<div class="empty"><div style="font-size:70px">👥</div><h2>People you follow</h2><p style="color:#aaa">Tap + on a person in For You, then they will appear here.</p><button onclick="setTab(\'foryou\')">Go to For You</button></div>';
-return;
-}
-var html='';
-girls.forEach(function(g,i){
-var isF=following.indexOf(g.name)>=0;
-html+='<div class="page" ondblclick="doubleLike('+i+')">'
-+'<img class="bg" src="'+g.photo+'"><div class="shade"></div>'
-+'<div class="bigHeart" id="heart'+i+'">❤️</div>'
-+'<div class="info"><div class="user">@'+g.name.toLowerCase()+'_'+g.age+' <span class="verified">✓</span> • '+g.city+'</div>'
-+'<div class="bio">'+g.bio+'</div><div class="tags">'+g.tags+'</div>'
-+'<div class="song">'+g.song+'</div></div>'
-+'<div class="side">'
-+'<div class="item"><div class="avatarWrap" onclick="follow(\''+g.name+'\')"><img src="'+g.photo+'"><div class="follow '+(isF?'done':'')+'">'+(isF?'✓':'+')+'</div></div></div>'
-+'<div class="item" onclick="like(this)"><span class="icon">🤍</span><span class="count">'+g.likes+'</span></div>'
-+'<div class="item" onclick="location.href=\'chat.html?name='+g.name+'\'"><span class="icon">💬</span><span class="count">'+g.comments+'</span></div>'
-+'<div class="item" onclick="share(\''+g.name+'\')"><span class="icon">↗️</span><span class="count">Share</span></div>'
-+'<img class="disc" src="'+g.photo+'" onclick="openSheet(\''+g.name+'\')">'
-+'</div></div>';
+let me=null,users={},sent=[];
+function esc(s){return (s||'').replace(/</g,'&lt;');}
+
+auth.onAuthStateChanged(user=>{
+  if(!user){location.href='login.html';return;}
+  me=user;loadAll();
 });
-document.getElementById('feed').innerHTML=html;
-document.getElementById('feed').scrollTop=0;
+
+function loadAll(){
+  db.collection('users').onSnapshot(snap=>{
+    users={};snap.forEach(d=>users[d.id]=d.data());
+    drawPeople();loadRequests();
+  });
+  db.collection('friendRequests').where('from','==',me.uid).onSnapshot(snap=>{
+    sent=[];snap.forEach(d=>sent.push(d.data().to));drawPeople();
+  });
 }
-function follow(name){
-var f=getList('following'),pos=f.indexOf(name);
-if(pos>=0){f.splice(pos,1);toast('Unfollowed '+name);}
-else{f.push(name);toast('Following '+name+' ✓');}
-localStorage.setItem('following',JSON.stringify(f));
-render();
+
+function drawPeople(){
+  const q=(document.getElementById('search').value||'').toLowerCase();
+  let html='';
+  Object.keys(users).forEach(uid=>{
+    if(uid===me.uid)return;
+    const p=users[uid];
+    if(q&&!(p.name||'').toLowerCase().includes(q))return;
+    const isSent=sent.includes(uid);
+    html+='<div class="card">'
+    +(p.photo?'<img class="photo" src="'+p.photo+'">':'<div class="photo">👤</div>')
+    +'<div class="body"><b>'+esc(p.name||'Friend')+(p.age?', '+esc(p.age):'')+'</b>'
+    +'<div class="small">'+esc(p.gender||'')+' • Douala</div>'
+    +'<div class="small">'+esc(p.bio||'🎉 Dating Party member')+'</div>'
+    +'<button class="btn" onclick="sendRequest(\''+uid+'\')">'+(isSent?'✓ Request Sent':'➕ Add Friend')+'</button>'
+    +'<button class="btn grey" onclick="location.href=\'chat.html?uid='+uid+'&name='+encodeURIComponent(p.name||'Friend')+'\'">💬 Message</button>'
+    +'</div></div>';
+  });
+  document.getElementById('people').innerHTML=html||'<p class="small">No people found</p>';
 }
-function openSheet(name){
-var g=all.filter(function(x){return x.name==name;})[0];
-var isF=getList('following').indexOf(name)>=0;
-document.getElementById('sheetPhoto').src=g.photo;
-document.getElementById('sheetName').innerText=g.name+', '+g.age+' ✓';
-document.getElementById('sheetBio').innerText='📍 '+g.city+' • '+g.bio;
-document.getElementById('sheetSong').innerText=g.song;
-document.getElementById('sheetChat').onclick=function(){location.href='chat.html?name='+g.name;};
-var fb=document.getElementById('sheetFollow');
-fb.innerText=isF?'✓ Following':'➕ Follow';
-fb.onclick=function(){follow(name);closeSheet();};
-document.getElementById('sheet').style.display='flex';
-}
-function closeSheet(){document.getElementById('sheet').style.display='none';}
-function like(el){var icon=el.querySelector('.icon');icon.innerText=icon.innerText=='🤍'?'❤️':'🤍';}
-function doubleLike(i){var h=document.getElementById('heart'+i);if(!h)return;h.classList.add('show');setTimeout(function(){h.classList.remove('show');},700);}
-function share(name){if(navigator.share){navigator.share({title:'Dating Party',text:'See '+name+' on Dating Party',url:location.href});}else toast('Share '+name);}
-render();
-</script>
-</body>
-</html>
+
+function loadRequests(){
+  db.collection('friendRequests').where('to','==',me.uid).where('status','==
