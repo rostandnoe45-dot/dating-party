@@ -1,29 +1,76 @@
 <!DOCTYPE html>
 <html>
 <head>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sign in - Dating Party</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#ff0066">
+<title>Login - Dating Party</title>
 <style>
-body{background:#000;font-family:Arial;color:#fff;margin:0}
-.box{background:#222;padding:30px;border-radius:15px;width:90%;max-width:340px;margin:80px auto;text-align:center;box-sizing:border-box}
-input{width:100%;padding:12px;margin:6px 0;border-radius:8px;border:none;box-sizing:border-box}
-button{width:100%;padding:12px;background:#00ff00;color:#000;border:none;border-radius:8px;font-weight:bold;margin-top:10px;cursor:pointer}
-.google{background:#fff}
-a{color:cyan}
-#msg{color:#ff6666;font-size:14px}
+*{box-sizing:border-box}
+body{background:linear-gradient(180deg,#1b0033,#12001f);color:#fff;font-family:Arial;margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.box{width:100%;max-width:420px;background:#24103a;border:1px solid #8b2eff44;border-radius:24px;padding:28px 22px;text-align:center}
+.logo{font-size:34px;font-weight:bold}
+.sub{color:#d8bfff;margin:8px 0 24px}
+input,select{background:#18082b;border:1px solid #ff2e7e88;border-radius:14px;padding:15px;color:#fff;font-size:16px;margin:7px 0;outline:none}
+input{width:100%}
+button{width:100%;border:0;border-radius:14px;padding:15px;font-size:17px;font-weight:bold;cursor:pointer;margin:7px 0}
+.login{background:linear-gradient(45deg,#ff2e7e,#8b2eff);color:#fff}
+.google{background:#fff;color:#222;display:flex;align-items:center;justify-content:center;gap:10px}
+.google span{font-size:22px;font-weight:bold}
+.or{color:#d8bfff;margin:16px 0;display:flex;align-items:center;gap:12px}
+.or:before,.or:after{content:"";flex:1;height:1px;background:#8b2eff66}
+a{color:#ff7eb6;text-decoration:none;font-weight:bold}
+.forgot{display:block;margin:12px 0;color:#d8bfff;font-weight:normal;cursor:pointer}
+#msg{color:#ff9ec4;min-height:22px;font-size:14px;margin:8px 0}
+.phoneRow{display:flex;gap:8px}
+.phoneRow select{width:48%}
+.phoneRow input{flex:1;min-width:0}
 </style>
 </head>
 <body>
 <div class="box">
-<h2>Sign in</h2>
-<p>Welcome back to DP Dating Party 🎉</p>
-<input type="email" placeholder="Email" id="email">
-<input type="password" placeholder="Password" id="password">
-<button onclick="login()">Sign in</button>
-<button class="google" onclick="googleLogin()">Continue with Google</button>
-<p><a href="#" onclick="forgot();return false;">Forgot password?</a></p>
-<p id="msg"></p>
-<p>No account? <a href="register.html">Create an Account</a></p>
+<div class="logo">🎉 Dating Party</div>
+<div class="sub">Find friends near you in Douala</div>
+
+<input id="email" type="email" placeholder="Email">
+<input id="password" type="password" placeholder="Password">
+<div id="msg"></div>
+
+<button class="login" onclick="login()">Log In</button>
+<a class="forgot" onclick="forgotPassword()">Forgot password?</a>
+
+<div class="or">or</div>
+<button class="google" onclick="googleLogin()"><span>G</span> Continue with Google</button>
+
+<div class="or">or phone</div>
+<div class="phoneRow">
+<select id="country" onchange="changeCountry()">
+<option value="+237" selected>🇨🇲 Cameroon +237</option>
+<option value="+234">🇳🇬 Nigeria +234</option>
+<option value="+233">🇬🇭 Ghana +233</option>
+<option value="+225">🇨🇮 Côte d'Ivoire +225</option>
+<option value="+241">🇬🇦 Gabon +241</option>
+<option value="+242">🇨🇬 Congo +242</option>
+<option value="+243">🇨🇩 DR Congo +243</option>
+<option value="+235">🇹🇩 Chad +235</option>
+<option value="+236">🇨🇫 Central Africa +236</option>
+<option value="+240">🇬🇶 Eq. Guinea +240</option>
+<option value="+33">🇫🇷 France +33</option>
+<option value="+32">🇧🇪 Belgium +32</option>
+<option value="+1">🇺🇸 USA +1</option>
+<option value="+44">🇬🇧 UK +44</option>
+</select>
+<input id="phone" type="tel" placeholder="6XX XXX XXX">
+</div>
+<button class="login" onclick="sendCode()">📱 Send SMS Code</button>
+
+<div id="otpBox" style="display:none">
+<input id="otp" type="number" placeholder="Write SMS code">
+<button class="login" onclick="verifyCode()">✅ Verify & Enter</button>
+</div>
+<div id="recaptcha"></div>
+
+<p class="sub">No account? <a href="register.html">Create account</a></p>
 </div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -31,39 +78,31 @@ a{color:cyan}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase.js"></script>
 <script>
+function showMsg(t){document.getElementById('msg').innerText=t;}
+
 async function login(){
-  const msg=document.getElementById('msg');
-  try{
-    msg.style.color="#00ff00"; msg.textContent="Signing in...";
-    await auth.signInWithEmailAndPassword(
-      document.getElementById('email').value.trim(),
-      document.getElementById('password').value
-    );
-    location.href='dashboard.html';
-  }catch
-(e){ msg.style.color="#ff6666"; msg.textContent="Wrong email or password"; }
-}
-async function googleLogin(){
-  const msg=document.getElementById('msg');
-  try{
-    const provider=new firebase.auth.GoogleAuthProvider();
-    const cred=await auth.signInWithPopup(provider);
-    const ref=db.collection('users').doc(cred.user.uid);
-    const doc=await ref.get();
-    if(!doc.exists){
-      await ref.set({name:cred.user.displayName||"",email:cred.user.email,photo:cred.user.photoURL||"",createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-    }
-    location.href='dashboard.html';
-  }catch(e){ msg.textContent=e.message; }
-}
-async function forgot(){
   const email=document.getElementById('email').value.trim();
-  const msg=document.getElementById('msg');
-  if(!email){ msg.textContent="Type your email first"; return; }
-  try{ await auth.sendPasswordResetEmail(email); msg.style.color="#00ff00"; msg.textContent="Reset link sent to your email"; }
-  catch(e){ msg.textContent=e.message; }
+  const password=document.getElementById('password').value;
+  if(!email||!password){showMsg('Write email and password');return;}
+  showMsg('Logging in...');
+  try{
+    await auth.signInWithEmailAndPassword(email,password);
+    location.href='dashboard.html';
+  }catch(e){showMsg('Wrong email or password');}
 }
-auth.onAuthStateChanged(user=>{ if(user) location.href='dashboard.html'; });
-</script>
-</body>
-</html>
+
+async function forgotPassword(){
+  let email=document.getElementById('email').value.trim();
+  if(!email)email=prompt('Write your email:');
+  if(!email)return;
+  try{
+    await auth.sendPasswordResetEmail(email);
+    alert('✅ Check your email to reset password');
+  }catch(e){alert('Email not found. Check and try again.');}
+}
+
+async function googleLogin(){
+  const provider=new firebase.auth.GoogleAuthProvider();
+  provider.setCustomParameters({prompt:'select_account'});
+  showMsg('Opening Google...');
+  try{await
