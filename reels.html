@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#ff0066">
+<title>Reels - Dating Party</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#000;color:#fff;font-family:Arial;overflow:hidden}
+.tabs{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;justify-content:center;gap:28px;padding:18px;background:linear-gradient(180deg,rgba(0,0,0,.7),transparent)}
+.tab{background:none;border:0;color:#ddd;font-size:18px;font-weight:bold;cursor:pointer;padding:6px 2px}
+.tab.active{color:#fff;border-bottom:3px solid #ff0066}
+#reels{height:100dvh;overflow-y:auto;scroll-snap-type:y mandatory}
+.reel{position:relative;height:100dvh;scroll-snap-align:start;overflow:hidden;background:#000}
+.reel img.main{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.shade{position:absolute;left:0;right:0;bottom:0;height:45%;background:linear-gradient(0deg,rgba(0,0,0,.85),transparent)}
+.info{position:absolute;left:16px;right:90px;bottom:86px;z-index:2}
+.info b{font-size:18px}
+.info p{margin:8px 0;line-height:1.4}
+.actions{position:absolute;right:14px;bottom:96px;z-index:2;display:flex;flex-direction:column;align-items:center;gap:20px}
+.actions button{background:none;border:0;color:#fff;font-size:32px;cursor:pointer;padding:0}
+.actions span{font-size:13px;margin-top:-14px}
+.avatar{width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid #fff;background:#333;display:flex;align-items:center;justify-content:center;font-size:28px;cursor:pointer}
+.empty{color:#fff;text-align:center;padding:160px 25px;line-height:1.6}
+.empty button{background:linear-gradient(45deg,#ff2e7e,#8b2eff);color:#fff;border:0;border-radius:14px;padding:14px 22px;font-weight:bold;font-size:16px}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;justify-content:space-around;padding:12px;background:rgba(0,0,0,.85)}
+.nav a{color:#fff;text-decoration:none;font-size:24px;text-align:center}
+.nav small{display:block;font-size:11px}
+</style>
+</head>
+<body>
+
+<div class="tabs">
+<button class="tab" id="tabFollowing" onclick="setTab('following')">Following</button>
+<button class="tab active" id="tabForyou" onclick="setTab('foryou')">For You</button>
+</div>
+
+<div id="reels"><div class="empty">Loading pictures...</div></div>
+
+<div class="nav">
+<a href="dashboard.html">🏠<small>Home</small></a>
+<a href="matches.html">💘<small>Matches</small></a>
+<a href="reels.html">🎬<small>Reels</small></a>
+<a href="chat.html">💬<small>Chat</small></a>
+<a href="profile.html">👤<small>Profile</small></a>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase.js"></script>
+<script>
+let me=null,myProfile={},reelMode='foryou';
+function esc(s){return (s||'').toString().replace(/</g,'&lt;');}
+
+auth.onAuthStateChanged(async user=>{
+  if(!user){location.href='login.html';return;}
+  me=user;
+  const doc=await db.collection('users').doc(user.uid).get();
+  myProfile=doc.exists?doc.data():{};
+  loadReels();
+});
+
+function setTab(mode){
+  reelMode=mode;
+  document.getElementById('tabFollowing').classList.toggle('active',mode==='following');
+  document.getElementById('tabForyou').classList.toggle('active',mode==='foryou');
+  loadReels();
+}
+
+async function getFriendIds(){
+  const ids=[me.uid];
+  try{
+    let snap=await db.collection('friendRequests')
+      .where('from','==',me.uid).where('status','==','accepted').get();
+    snap.forEach(d=>ids.push(d.data().to));
+    snap=await db.collection('friendRequests')
+      .where('to','==',me.uid).where('status','==','accepted').get();
+    snap.forEach(d=>ids.push(d.data().from));
+  }catch(e){}
+  return ids;
+}
+
+async function loadReels(){
+  const box=document.getElementById('reels');
+  box.innerHTML='<div class="empty">Loading pictures...</div>';
+  try{
+    let snap;
+    try{
+      snap=await db.collection('posts').orderBy('createdAt','desc').limit(50).get();
+    }catch(e){
+      snap=await db.collection('posts').limit(50).get();
+    }
+
+    let posts=[];
+    snap.forEach(d=>posts.push({id:d.id,...d.data()}));
+
+    // PICTURES ONLY, no videos
+    posts=posts.filter(p=>p.image||p.photo);
+
+    if(reelMode==='following'){
+      const friendIds=await getFriendIds();
+      posts=posts.filter(p=>friendIds.includes(p.userId));
+    }
+
+    if(!posts.length){
+      box.innerHTML=reelMode==='following'
+        ? '<div class="empty"><h3>No pictures from friends yet</h3><p>Add friends, when they post a picture you will see it here.</p><button onclick="location.href=\'matches.html\'">Find Friends</button></div>'
+        : '<div class="empty"><h3>No pictures yet</h3><p>Post a picture from Dashboard.</p><button onclick="location.href=\'dashboard.html\'">Go to Dashboard</button></div>';
+      return;
+    }
+    drawReels(posts);
+  }catch(e){
+    box.innerHTML='<div class="empty">Error: '+esc(e.message)+'</div>';
+  }
+}
+
+function drawReels(posts){
+  document.getElementById('reels').innerHTML=posts.map(p=>{
+    const img=p.image||p.photo;
+    const name=p.username?'@'+p.username:'@'+(p.userName||p.name||'Friend');
+    const likes=Array.isArray(p.likes)?p.likes.length:(p.likesCount||0);
+    const liked=Array.isArray(p.likes)&&p.likes.includes(me.uid);
+    return '<section class="reel">'
+      +'<img class="main" loading="lazy" src="'+img+'">'
+      +'<div class="shade"></div>'
+      +'<div class="info"><b>'+esc(name)+'</b> • Douala'
+      +(p.caption||p.text?'<p>'+esc(p.caption||p.text)+'</p>':'')
+      +'</div>'
+      +'<div class="actions">'
+      +(p.userPhoto
+        ? '<img class="avatar" src="'+p.userPhoto+'" onclick="location.href=\'profile.html?uid='+(p.userId||'')+'\'">'
+        : '<div class="avatar" onclick="location.href=\'profile.html?uid='+(p.userId||'')+'\'">👤</div>')
+      +'<button onclick="likePost(\''+p.id+'\',this)">'+(liked?'❤️':'🤍')+'</button><span>'+likes+'</span>'
+      +'<button onclick="location.href=\'comments.html?postId='+p.id+'\'">💬</button><span>Comment</span>'
+      +'<button onclick="sharePost()">↗️</button><span>Share</span>'
+      +'</div></section>';
+  }).join('');
+}
+
+async function likePost(id,btn){
+  const ref=db.collection('posts').doc(id);
+  const doc=await ref.get();
+  const likes=doc.data().likes||[];
+  if(likes.includes(me.uid)){
+    await ref.update({likes:firebase.firestore.FieldValue.arrayRemove(me.uid)});
+    btn.innerText='🤍';
+  }else{
+    await ref.update({likes:firebase.firestore.FieldValue.arrayUnion(me.uid)});
+    btn.innerText='❤️';
+    const owner=doc.data().userId;
+    if(owner&&owner!==me.uid&&typeof sendNotification==='function'){
+      sendNotification(owner,'like','liked your picture');
+    }
+  }
+}
+
+function sharePost(){
+  if(navigator.share){
+    navigator.share({title:'Dating Party',url:location.href});
+  }else{
+    alert('Link copied');
+  }
+}
+</script>
+</body>
+</html>
