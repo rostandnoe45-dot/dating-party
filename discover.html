@@ -6,8 +6,8 @@
 <style>
 body{background:#000;color:#fff;font-family:Arial;margin:0}
 #feed{height:calc(100vh - 65px);overflow-y:auto;scroll-snap-type:y mandatory}
-.post{height:calc(100vh - 65px);scroll-snap-align:start;position:relative;background:#1b0033}
-.post img.bg{width:100%;height:100%;object-fit:cover}
+.post{height:calc(100vh - 65px);scroll-snap-align:start;position:relative;background:#000;display:flex;align-items:center;justify-content:center}
+.post img.bg{width:100%;height:100%;object-fit:contain}
 .info{position:absolute;left:16px;bottom:25px;right:90px;text-shadow:2px 2px 5px #000}
 .info h2{margin:5px 0}
 .actions{position:absolute;right:14px;bottom:90px;text-align:center}
@@ -47,7 +47,7 @@ function loadDiscover(){
     let html='';
     snap.forEach(d=>{
       const x=d.data();
-      if(!x.image)return; // only real photo posts
+      if(!x.image)return;
       const liked=(x.likes||[]).includes(me.uid);
       html+='<div class="post"><img class="bg" src="'+x.image+'">'
       +'<div class="info"><h2>@'+esc(x.name)+' • Douala</h2><p>'+esc(x.text)+'</p><p>#datingparty</p></div>'
