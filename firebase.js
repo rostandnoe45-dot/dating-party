@@ -1,10 +1,10 @@
 const firebaseConfig = {
-  apiKey: "PASTE YOURS",
-  authDomain: "PASTE YOURS",
-  projectId: "PASTE YOURS",
-  storageBucket: "PASTE YOURS",
-  messagingSenderId: "PASTE YOURS",
-  appId: "PASTE YOURS"
+  apiKey: "AIzaSyAbCCsiecxq3ZhPm9XHEz5YC86fAdqWRc0",
+  authDomain: "dating-party-a2138.firebaseapp.com",
+  projectId: "dating-party-a2138",
+  storageBucket: "dating-party-a2138.firebasestorage.app",
+  messagingSenderId: "87942177521",
+  appId: "1:87942177521:web:064678743773197f1f3f50"
 };
 
 if (!firebase.apps.length) {
@@ -13,7 +13,6 @@ if (!firebase.apps.length) {
 const auth = firebase.auth();
 const db = firebase.firestore();
 
-// Cache ON, but never block the app if it fails
 try {
   db.enablePersistence({ synchronizeTabs: true }).catch(function(e){
     console.log("Cache off:", e.code);
