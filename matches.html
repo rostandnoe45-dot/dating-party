@@ -7,51 +7,36 @@
 *{box-sizing:border-box}
 body{background:linear-gradient(180deg,#1b0033,#12001f);color:#fff;font-family:Arial;margin:0;padding-bottom:85px}
 .top{padding:16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:#1b0033ee;z-index:5}
-.top b{font-size:26px}.top span{font-size:22px;margin-left:16px}
+.top b{font-size:26px}
 .search{margin:0 16px 14px;background:#24103a;border:1px solid #8b2eff44;border-radius:25px;padding:13px 16px;display:flex;gap:10px}
 .search input{flex:1;background:none;border:0;color:#fff;outline:none;font-size:16px}
-.tabs{display:flex;gap:8px;padding:0 16px;overflow-x:auto}
-.tabs button{border:0;border-radius:20px;padding:10px 18px;background:#333;color:#fff;font-weight:bold;white-space:nowrap}
-.tabs button.active{background:linear-gradient(45deg,#ff2e7e,#8b2eff)}
 h3{padding:18px 16px 5px;margin:0}
 .small{color:#d8bfff;font-size:13px}
 .req{display:flex;gap:12px;align-items:center;background:#24103a;border:1px solid #8b2eff44;border-radius:18px;margin:10px 14px;padding:14px}
 .req img,.noimg{width:72px;height:72px;border-radius:50%;object-fit:cover;background:#333;font-size:40px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.req .info{flex:1}
+.info{flex:1}
 .btn{border:0;border-radius:10px;padding:11px 16px;font-weight:bold;color:#fff;background:linear-gradient(45deg,#ff2e7e,#8b2eff);margin:4px 4px 0 0}
 .grey{background:#3a3a4a}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px}
 .card{background:#24103a;border:1px solid #8b2eff44;border-radius:20px;overflow:hidden}
 .card .photo{width:100%;height:190px;object-fit:cover;background:#333;display:flex;align-items:center;justify-content:center;font-size:80px}
-.card .body{padding:12px}
-.card b{font-size:17px}
-.card button{width:100%;margin-top:8px}
-.nav{position:fixed;bottom:0;left:0;right:0;background:#18082bf2;padding:10px;display:flex;justify-content:space-around;border-top:1px solid #ff2e7e55;z-index:5}
+.card .body{padding:12px}.card button{width:100%;margin-top:8px}
+.skel{height:260px;border-radius:20px;background:linear-gradient(90deg,#24103a 25%,#3a1a5a 50%,#24103a 75%);background-size:200% 100%;animation:shimmer 1.2s infinite}
+@keyframes shimmer{to{background-position:-200% 0}}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#18082bf2;padding:10px;display:flex;justify-content:space-around;border-top:1px solid #ff2e7e55}
 .nav a{color:#d8bfff;text-decoration:none;font-size:13px;text-align:center}
-.badge{background:#ff2e7e;border-radius:50%;padding:2px 7px;font-size:12px}
 </style>
 </head>
 <body>
-
-<div class="top"><b>Matches ❤️</b><div><span>🔍</span><span onclick="location.href='chat.html'">💬</span></div></div>
-
+<div class="top"><b>Matches ❤️</b><span onclick="location.href='chat.html'">💬</span></div>
 <div class="search">🔍 <input id="search" placeholder="Search people..." oninput="drawPeople()"></div>
 
-<div class="tabs">
-<button class="active">For You</button>
-<button onclick="document.getElementById('reqTitle').scrollIntoView()">Requests <span class="badge" id="reqCount">0</span></button>
-<button onclick="document.getElementById('friendTitle').scrollIntoView()">Friends</button>
-<button>Near Douala 📍</button>
-</div>
-
-<h3 id="reqTitle">Friend Requests</h3>
-<div id="requests"><p class="small" style="padding:0 16px">Loading...</p></div>
-
-<h3 id="friendTitle">My Friends</h3>
-<div id="friends"><p class="small" style="padding:0 16px">Loading...</p></div>
-
+<h3>Friend Requests</h3><div id="requests"></div>
+<h3>My Friends</h3><div id="friends"></div>
 <h3>People You May Know</h3>
-<div class="grid" id="people"></div>
+<div class="grid" id="people">
+<div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div>
+</div>
 
 <div class="nav">
 <a href="dashboard.html">🏠<br>Home</a><a href="discover.html">🔍<br>Discover</a>
@@ -66,20 +51,28 @@ h3{padding:18px 16px 5px;margin:0}
 let me=null,users={},sent=[];
 function esc(s){return (s||'').replace(/</g,'&lt;');}
 
-auth.onAuthStateChanged(user=>{
+auth.onAuthStateChanged(async user=>{
   if(!user){location.href='login.html';return;}
-  me=user;loadAll();
-});
+  me=user;
 
-function loadAll(){
-  db.collection('users').onSnapshot(snap=>{
-    users={};snap.forEach(d=>users[d.id]=d.data());
-    drawPeople();loadRequests();
+  // 1. Show cache INSTANTLY, no data used
+  try{
+    users=JSON.parse(localStorage.getItem('cacheUsers')||'{}');
+    if(Object.keys(users).length) drawPeople();
+  }catch(e){}
+
+  // 2. Load only 20 users, ONE time, not listening forever
+  const snap=await db.collection('users').limit(20).get();
+  users={};
+  snap.forEach(d=>{
+    const p=d.data();
+    // keep only small info, throw away big cover photo
+    users[d.id]={name:p.name||'Friend',age:p.age||'',gender:p.gender||'',bio:p.bio||'',photo:p.photo||''};
   });
-  db.collection('friendRequests').where('from','==',me.uid).onSnapshot(snap=>{
-    sent=[];snap.forEach(d=>sent.push(d.data().to));drawPeople();
-  });
-}
+  localStorage.setItem('cacheUsers',JSON.stringify(users));
+  drawPeople();
+  loadRequestsOnce();
+});
 
 function drawPeople(){
   const q=(document.getElementById('search').value||'').toLowerCase();
@@ -88,18 +81,37 @@ function drawPeople(){
     if(uid===me.uid)return;
     const p=users[uid];
     if(q&&!(p.name||'').toLowerCase().includes(q))return;
-    const isSent=sent.includes(uid);
-    html+='<div class="card">'
-    +(p.photo?'<img class="photo" src="'+p.photo+'">':'<div class="photo">👤</div>')
-    +'<div class="body"><b>'+esc(p.name||'Friend')+(p.age?', '+esc(p.age):'')+'</b>'
-    +'<div class="small">'+esc(p.gender||'')+' • Douala</div>'
-    +'<div class="small">'+esc(p.bio||'🎉 Dating Party member')+'</div>'
-    +'<button class="btn" onclick="sendRequest(\''+uid+'\')">'+(isSent?'✓ Request Sent':'➕ Add Friend')+'</button>'
-    +'<button class="btn grey" onclick="location.href=\'chat.html?uid='+uid+'&name='+encodeURIComponent(p.name||'Friend')+'\'">💬 Message</button>'
-    +'</div></div>';
+    html+='<div class="card">'+(p.photo?'<img class="photo" loading="lazy" src="'+p.photo+'">':'<div class="photo">👤</div>')
+    +'<div class="body"><b>'+esc(p.name)+(p.age?', '+esc(p.age):'')+'</b><div class="small">'+esc(p.gender)+' • Douala</div>'
+    +'<button class="btn" onclick="sendRequest(\''+uid+'\',this)">➕ Add Friend</button>'
+    +'<button class="btn grey" onclick="location.href=\'chat.html?uid='+uid+'&name='+encodeURIComponent(p.name)+'\'">💬 Message</button></div></div>';
   });
-  document.getElementById('people').innerHTML=html||'<p class="small">No people found</p>';
+  document.getElementById('people').innerHTML=html||'<p class="small">No people yet</p>';
 }
 
-function loadRequests(){
-  db.collection('friendRequests').where('to','==',me.uid).where('status','==
+async function loadRequestsOnce(){
+  // only requests for me, one time
+  const snap=await db.collection('friendRequests').where('to','==',me.uid).get();
+  let req='',friends='';
+  snap.forEach(d=>{
+    const r=d.data(),p=users[r.from]||{name:'Friend'};
+    if(r.status==='pending'){
+      req+='<div class="req">'+(p.photo?'<img src="'+p.photo+'">':'<div class="noimg">👤</div>')+'<div class="info"><b>'+esc(p.name)+'</b><div class="small">wants to be your friend</div><button class="btn" onclick="accept(\''+d.id+'\')">Confirm</button><button class="btn grey" onclick="decline(\''+d.id+'\')">Delete</button></div></div>';
+    }
+    if(r.status==='accepted'){
+      friends+='<div class="req">'+(p.photo?'<img src="'+p.photo+'">':'<div class="noimg">👤</div>')+'<div class="info"><b>'+esc(p.name)+'</b><div class="small">❤️ Your friend</div></div></div>';
+    }
+  });
+  document.getElementById('requests').innerHTML=req||'<p class="small" style="padding:0 16px">No friend requests yet</p>';
+  document.getElementById('friends').innerHTML=friends||'<p class="small" style="padding:0 16px">No friends yet</p>';
+}
+
+async function sendRequest(uid,btn){
+  btn.innerText='✓ Request Sent';btn.disabled=true;
+  await db.collection('friendRequests').add({from:me.uid,to:uid,status:'pending',createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+}
+async function accept(id){await db.collection('friendRequests').doc(id).update({status:'accepted'});location.reload();}
+async function decline(id){await db.collection('friendRequests').doc(id).delete();location.reload();}
+</script>
+</body>
+</html>
