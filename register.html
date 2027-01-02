@@ -1,40 +1,115 @@
 <!DOCTYPE html>
 <html>
 <head>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Register - Dating Party</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#ff0066">
+<title>Sign Up - Dating Party</title>
 <style>
-body{background:#000;font-family:Arial;color:#fff;margin:0}
-.box{background:#222;padding:30px;border-radius:15px;width:90%;max-width:340px;margin:50px auto;text-align:center;box-sizing:border-box}
-input,select{width:100%;padding:12px;margin:6px 0;border-radius:8px;border:none;box-sizing:border-box}
-button{width:100%;padding:12px;background:#00ff00;color:#000;border:none;border-radius:8px;font-weight:bold;margin-top:10px;cursor:pointer}
-.google{background:#fff}
-a{color:cyan}
-#msg{color:#ff6666;font-size:14px}
-label{font-size:14px;color:#ccc}
+*{box-sizing:border-box}
+body{background:linear-gradient(180deg,#1b0033,#12001f);color:#fff;font-family:Arial;margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.box{width:100%;max-width:420px;background:#24103a;border:1px solid #8b2eff44;border-radius:24px;padding:28px 22px;text-align:center}
+.logo{font-size:32px;font-weight:bold}
+.sub{color:#d8bfff;margin:8px 0 20px;line-height:1.5}
+input,select{background:#18082b;border:1px solid #ff2e7e88;border-radius:14px;padding:15px;color:#fff;font-size:16px;margin:7px 0;outline:none;width:100%}
+button{width:100%;border:0;border-radius:14px;padding:15px;font-size:17px;font-weight:bold;cursor:pointer;margin:7px 0}
+.signup{background:linear-gradient(45deg,#ff2e7e,#8b2eff);color:#fff}
+.google{background:#fff;color:#222}
+.grey{background:#3a3a4a;color:#fff}
+.or{color:#d8bfff;margin:16px 0;display:flex;align-items:center;gap:12px}
+.or:before,.or:after{content:"";flex:1;height:1px;background:#8b2eff66}
+a{color:#ff7eb6;text-decoration:none;font-weight:bold}
+#msg,#verifyMsg{color:#ff9ec4;min-height:22px;font-size:14px;margin:8px 0;line-height:1.5}
+#usernameMsg{font-size:14px;min-height:20px;color:#ff9ec4;line-height:1.6}
+#passMsg{text-align:left;font-size:14px;line-height:1.7;color:#d8bfff}
+.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
+.passWrap{position:relative}
+.passWrap input{padding-right:55px}
+#eyeBtn{position:absolute;right:5px;top:7px;width:45px;padding:12px;margin:0;background:none;color:#fff;font-size:20px}
+#photoPreview{width:150px;height:150px;border-radius:50%;object-fit:cover;border:4px solid #ff0066;display:none;margin:15px auto}
+.bigAvatar{width:150px;height:150px;border-radius:50%;background:#333;border:4px solid #ff0066;font-size:80px;line-height:150px;margin:15px auto}
+.step{display:none}.step.active{display:block}
+.dots{color:#d8bfff;margin-bottom:10px}
+.person{display:flex;gap:12px;align-items:center;background:#18082b;border:1px solid #8b2eff44;border-radius:18px;padding:14px;margin:10px 0;text-align:left}
+.person img,.noimg{width:64px;height:64px;border-radius:50%;object-fit:cover;background:#333;font-size:36px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.person .info{flex:1}
+.person button{width:auto;padding:11px 14px;margin:0}
+.small{color:#d8bfff;font-size:13px}
 </style>
 </head>
 <body>
 <div class="box">
-<h2>Create Account</h2>
-<p>Join DP Dating Party 🎉</p>
-<input type="text" placeholder="Your Name" id="name">
-<input type="email" placeholder="Email" id="email">
-<input type="tel" placeholder="Contact / WhatsApp" id="contact">
-<input type="password" placeholder="Password (6+ characters)" id="password">
-<select id="gender">
-<option value="">Gender</option>
-<option>Male</option>
-<option>Female</option>
+<div class="logo">🎉 Dating Party</div>
+<div class="dots" id="dots">● ○ ○ ○</div>
+
+<!-- STEP 1 -->
+<div class="step active" id="step1">
+<div class="sub">Create your account</div>
+<input id="name" placeholder="Your name">
+<input id="username" placeholder="Username e.g. john.douala" oninput="cleanUsername()">
+<div id="usernameMsg"></div>
+<div class="row">
+<input id="age" type="number" placeholder="Age">
+<select id="gender"><option value="">Gender</option><option>Man</option><option>Woman</option></select>
+</div>
+<input id="bio" placeholder="Bio (optional)">
+<input id="email" type="email" placeholder="Email">
+<select id="country">
+<option value="+237" selected>🇨🇲 Cameroon +237</option>
+<option value="+234">🇳🇬 Nigeria +234</option>
+<option value="+233">🇬🇭 Ghana +233</option>
+<option value="+225">🇨🇮 Côte d'Ivoire +225</option>
+<option value="+241">🇬🇦 Gabon +241</option>
+<option value="+242">🇨🇬 Congo +242</option>
+<option value="+243">🇨🇩 DR Congo +243</option>
+<option value="+235">🇹🇩 Chad +235</option>
+<option value="+236">🇨🇫 Central Africa +236</option>
+<option value="+240">🇬🇶 Eq. Guinea +240</option>
+<option value="+33">🇫🇷 France +33</option>
+<option value="+32">🇧🇪 Belgium +32</option>
+<option value="+1">🇺🇸 USA +1</option>
+<option value="+44">🇬🇧 UK +44</option>
 </select>
-<input type="number" placeholder="Age" id="age">
-<input type="text" placeholder="Location / City" id="location">
-<label>Profile Photo (optional)</label>
-<input type="file" id="photo" accept="image/*">
-<button onclick="register()">Register</button>
-<button class="google" onclick="googleLogin()">Continue with Google</button>
-<p id="msg"></p>
-<p>Already have an account? <a href="login.html">Login</a></p>
+<input id="phone" type="tel" placeholder="Contact number 6XX XXX XXX">
+<div class="passWrap">
+<input id="password" type="password" placeholder="Create strong password" oninput="checkPasswordLive()">
+<button type="button" id="eyeBtn" onclick="togglePassword()">👁️</button>
+</div>
+<div id="passMsg"></div>
+<div id="msg"></div>
+<button class="signup" onclick="signUp()">Create Account</button>
+<div class="or">or</div>
+<button class="google" onclick="googleLogin()">G &nbsp; Sign up with Google</button>
+<p class="sub">Already have account? <a href="login.html">Log in</a></p>
+</div>
+
+<!-- VERIFY EMAIL -->
+<div class="step" id="stepVerify">
+<div class="sub">📧 Confirm your email<br>
+<span class="small">We sent confirmation link to:<br><b id="verifyEmail" style="color:#fff"></b><br><br>Open email, click link, come back here.<br>Check Spam / Junk too.</span></div>
+<div id="verifyMsg"></div>
+<button class="signup" onclick="checkVerified()">✅ I clicked the link</button>
+<button class="grey" onclick="resendVerify()">Send link again</button>
+</div>
+
+<!-- PROFILE PICTURE -->
+<div class="step" id="step2">
+<div class="sub">✅ Email confirmed!<br>Add your profile picture</div>
+<div class="bigAvatar" id="bigAvatar">👤</div>
+<img id="photoPreview">
+<input type="file" id="photoFile" accept="image/*" hidden onchange="pickPhoto(this)">
+<button class="signup" onclick="document.getElementById('photoFile').click()">📷 Choose Photo</button>
+<button class="signup" id="savePhotoBtn" onclick="savePhoto()" style="display:none">Continue</button>
+<button class="grey" onclick="goStep3()">Skip for now</button>
+</div>
+
+<!-- PEOPLE YOU MAY KNOW -->
+<div class="step" id="step3">
+<div class="sub">People you may know<br><span class="small">Send friend requests</span></div>
+<div id="people"><p class="small">Loading people...</p></div>
+<button class="signup" onclick="location.href='dashboard.html'">Continue to Dashboard</button>
+<button class="grey" onclick="location.href='dashboard.html'">Skip</button>
+</div>
 </div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -42,41 +117,189 @@ label{font-size:14px;color:#ccc}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase.js"></script>
 <script>
-async function saveProfile(user, extra={}) {
-  let photoData = extra.photo || "";
-  const file = document.getElementById('photo').files[0];
-  if (file) photoData = await compressImage(file, 500);
-  await db.collection('users').doc(user.uid).set({
-    name: document.getElementById('name').value || user.displayName || "",
-    email: user.email,
-    contact: document.getElementById('contact').value,
-    gender: document.getElementById('gender').value,
-    age: document.getElementById('age').value,
-    location: document.getElementById('location').value,
-    photo: photoData,
-    createdAt: firebase.firestore.FieldValue.serverTimestamp()
-  }, {merge:true});
+let me=null,myPhoto='';
+function showMsg(t){document.getElementById('msg').innerText=t;}
+function val(id){return document.getElementById(id).value.trim();}
+function esc(s){return (s||'').replace(/</g,'&lt;');}
+function showOnly(id,dots){
+  document.querySelectorAll('.step').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.getElementById('dots').innerText=dots;
+  window.scrollTo(0,0);
 }
-async function register(){
-  const msg = document.getElementById('msg');
+function togglePassword(){
+  const p=document.getElementById('password');
+  const btn=document.getElementById('eyeBtn');
+  if(p.type==='password'){p.type='text';btn.innerText='🙈';}
+  else{p.type='password';btn.innerText='👁️';}
+}
+function cleanUsername(){
+  const u=document.getElementById('username');
+  u.value=u.value.toLowerCase().replace(/[^a-z0-9._]/g,'');
+}
+function passwordOk(p){
+  return p.length>=8 && /[A-Z]/.test(p) && /[a-z]/.test(p) && /[0-9]/.test(p) && /[!@#$%^&*]/.test(p);
+}
+function checkPasswordLive(){
+  const p=val('password');
+  const ok=(c,t)=>(c?'✅ ':'❌ ')+t+'<br>';
+  document.getElementById('passMsg').innerHTML=
+    ok(p.length>=8,'8+ characters')+
+    ok(/[A-Z]/.test(p),'Capital letter A-Z')+
+    ok(/[a-z]/.test(p),'Small letter a-z')+
+    ok(/[0-9]/.test(p),'Number 0-9')+
+    ok(/[!@#$%^&*]/.test(p),'Symbol ! @ # $ %');
+}
+async function usernameTaken(u){
+  const snap=await db.collection('users').where('username','==',u).limit(1).get();
+  return !snap.empty;
+}
+async function showUsernameSuggestions(){
+  const u=val('username').toLowerCase();
+  const ideas=[u+'237',u+'1',u+'.237',u+'_party',u+'2'];
+  let html='❌ Username taken. Try: ';
+  for(const idea of ideas){
+    if(!(await usernameTaken(idea))){
+      html+='<a href="#" onclick="pickUsername(\''+idea+'\');return false">'+idea+'</a> ';
+    }
+  }
+  document.getElementById('usernameMsg').innerHTML=html;
+}
+function pickUsername(u){
+  document.getElementById('username').value=u;
+  document.getElementById('usernameMsg').innerText='✅ '+u;
+}
+function checkProfile(){
+  if(!val('name')){showMsg('Write your name');return false;}
+  if(!val('username')||val('username').length<3){showMsg('Username must be 3+ characters');return false;}
+  if(!val('age')||val('age')<18){showMsg('Age must be 18 or more');return false;}
+  if(!val('gender')){showMsg('Choose gender');return false;}
+  if(!val('phone')){showMsg('Write your contact');return false;}
+  return true;
+}
+async function accountAccepted(user){
+  me=user;
+  await db.collection('users').doc(user.uid).set({
+    name:val('name')||user.displayName||'Friend',
+    username:val('username').toLowerCase(),
+    age:val('age'),gender:val('gender'),bio:val('bio'),
+    email:user.email||val('email'),
+    phone:document.getElementById('country').value+val('phone').replace(/\s/g,''),
+    photo:user.photoURL||'',
+    verified:user.emailVerified||false,
+    createdAt:firebase.firestore.FieldValue.serverTimestamp()
+  },{merge:true});
+  if(user.emailVerified){showOnly('step2','● ● ● ○');return;}
+  document.getElementById('verifyEmail').innerText=user.email;
+  showOnly('stepVerify','● ● ○ ○');
+  try{await user.sendEmailVerification();}catch(e){}
+}
+async function checkVerified(){
+  const msg=document.getElementById('verifyMsg');
+  msg.innerText='Checking...';
+  await me.reload();
+  if(me.emailVerified){
+    await db.collection('users').doc(me.uid).set({verified:true},{merge:true});
+    showOnly('step2','● ● ● ○');
+  }else{
+    msg.innerText='❌ Not confirmed yet. Open email, click link, check Spam.';
+  }
+}
+async function resendVerify(){
   try{
-    msg.style.color="#00ff00"; msg.textContent="Creating account...";
-    const cred = await auth.createUserWithEmailAndPassword(
-      document.getElementById('email').value.trim(),
-      document.getElementById('password').value
-    );
-    await saveProfile(cred.user);
-    location.href = 'dashboard.html';
-  }catch(e){ msg.style.color="#ff6666"; msg.textContent = e.message; }
+    await me.sendEmailVerification();
+    document.getElementById('verifyMsg').innerText='✅ Link sent again. Check email / Spam.';
+  }catch(e){
+    document.getElementById('verifyMsg').innerText='Wait 1 minute, then try again.';
+  }
+}
+async function signUp(){
+  if(!checkProfile())return;
+  if(!val('email')){showMsg('Write email');return;}
+  if(!passwordOk(val('password'))){
+    checkPasswordLive();
+    showMsg('❌ Password not strong. Follow checklist.');
+    return;
+  }
+  showMsg('Checking username...');
+  try{
+    if(await usernameTaken(val('username').toLowerCase())){
+      await showUsernameSuggestions();
+      showMsg('❌ Username already used');
+      return;
+    }
+    showMsg('Checking information...');
+    const result=await auth.createUserWithEmailAndPassword(val('email'),val('password'));
+    await accountAccepted(result.user);
+  }catch(e){
+    if(e.code==='auth/email-already-in-use')showMsg('Email already used. Log in.');
+    else if(e.code==='auth/invalid-email')showMsg('Email is not correct');
+    else showMsg(e.message);
+  }
 }
 async function googleLogin(){
-  const msg = document.getElementById('msg');
+  if(!checkProfile())return;
+  showMsg('Checking username...');
+  if(await usernameTaken(val('username').toLowerCase())){
+    await showUsernameSuggestions();
+    showMsg('❌ Username already used');
+    return;
+  }
+  localStorage.setItem('signupProfile',JSON.stringify({
+    name:val('name'),username:val('username'),age:val('age'),gender:val('gender'),
+    bio:val('bio'),phone:val('phone'),country:document.getElementById('country').value,email:val('email')
+  }));
+  const provider=new firebase.auth.GoogleAuthProvider();
+  provider.setCustomParameters({prompt:'select_account'});
+  showMsg('Opening Google...');
+  try{await auth.signInWithRedirect(provider);}catch(e){showMsg(e.message);}
+}
+auth.getRedirectResult().then(async result=>{
+  if(result && result.user){
+    const saved=JSON.parse(localStorage.getItem('signupProfile')||'{}');
+    ['name','username','age','gender','bio','phone','country','email'].forEach(id=>{
+      if(saved[id])document.getElementById(id).value=saved[id];
+    });
+    localStorage.removeItem('signupProfile');
+    await accountAccepted(result.user);
+  }
+}).catch(e=>{if(e && e.message)showMsg(e.message);});
+
+async function pickPhoto(input){
+  if(!input.files[0])return;
+  myPhoto=await compressImage(input.files[0],200);
+  document.getElementById('bigAvatar').style.display='none';
+  const img=document.getElementById('photoPreview');
+  img.src=myPhoto;img.style.display='block';
+  document.getElementById('savePhotoBtn').style.display='block';
+}
+async function savePhoto(){
+  if(me&&myPhoto)await db.collection('users').doc(me.uid).set({photo:myPhoto},{merge:true});
+  goStep3();
+}
+async function goStep3(){
+  showOnly('step3','● ● ● ●');
   try{
-    const provider = new firebase.auth.GoogleAuthProvider();
-    const cred = await auth.signInWithPopup(provider);
-    await saveProfile(cred.user, {photo: cred.user.photoURL || ""});
-    location.href = 'dashboard.html';
-  }catch(e){ msg.textContent = e.message; }
+    const snap=await db.collection('users').limit(10).get();
+    let html='',count=0;
+    snap.forEach(d=>{
+      if(me&&d.id===me.uid)return;
+      if(count>=6)return;
+      count++;
+      const p=d.data();
+      html+='<div class="person">'+(p.photo?'<img loading="lazy" src="'+p.photo+'">':'<div class="noimg">👤</div>')
+      +'<div class="info"><b>'+esc(p.name||'Friend')+(p.age?', '+esc(p.age):'')+'</b><div class="small">@'+esc(p.username||'')+' • '+esc(p.gender||'')+'</div></div>'
+      +'<button class="signup" onclick="addFriend(\''+d.id+'\',this)">➕ Add</button></div>';
+    });
+    document.getElementById('people').innerHTML=html||'<p class="small">No people here yet</p>';
+  }catch(e){
+    document.getElementById('people').innerHTML='<p class="small">No people here yet</p>';
+  }
+}
+async function addFriend(uid,btn){
+  btn.innerText='✓ Sent';btn.disabled=true;
+  await db.collection('friendRequests').add({from:me.uid,to:uid,status:'pending',createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+  if(typeof sendNotification==='function')sendNotification(uid,'friend','sent you a friend request');
 }
 </script>
 </body>
